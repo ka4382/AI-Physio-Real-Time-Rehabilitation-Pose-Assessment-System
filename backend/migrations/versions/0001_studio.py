@@ -11,7 +11,7 @@ down_revision = None
 
 def upgrade():
     conn = op.get_bind()
-    baseline = Path(__file__).resolve().parents[3] / "database" / "schema.sql"
+    baseline = Path(__file__).resolve().parents[1] / "sql" / "0001_legacy.sql"
     for statement in baseline.read_text(encoding="utf-8").split(";"):
         if statement.strip():
             conn.exec_driver_sql(statement)

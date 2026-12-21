@@ -197,7 +197,8 @@ def test_stale_writes(tmp_path):
 def test_original_rows_and_login(tmp_path):
     source = tmp_path / "legacy.db"
     with closing(sqlite3.connect(source)) as db:
-        db.executescript((ROOT / "database" / "schema.sql").read_text())
+        schema = ROOT / "backend" / "migrations" / "sql" / "0001_legacy.sql"
+        db.executescript(schema.read_text(encoding="utf-8"))
         db.execute(
             "INSERT INTO users(name,email,password_hash) VALUES (?,?,?)",
             ("Existing", USER["email"], generate_password_hash(USER["password"])),

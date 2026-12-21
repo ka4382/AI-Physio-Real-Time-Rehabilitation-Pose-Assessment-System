@@ -10,7 +10,7 @@ def get_connection():
 
 def init_db():
     os.makedirs(os.path.dirname(Config.DATABASE_PATH), exist_ok=True)
-    schema_path = os.path.join(os.path.dirname(__file__), 'schema.sql')
+    schema_path = os.path.join(os.path.dirname(__file__), '..', 'backend', 'migrations', 'sql', '0001_legacy.sql')
     conn = get_connection()
     with open(schema_path, 'r') as f:
         conn.executescript(f.read())
