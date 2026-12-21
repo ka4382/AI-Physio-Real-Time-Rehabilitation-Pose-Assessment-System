@@ -1,7 +1,7 @@
 import type { Frame } from '../types'
 
 export function cameraError(e: unknown) {
-  const name = e instanceof Error ? e.name : ''
+  const name = e && typeof e === 'object' && 'name' in e ? e.name : ''
   if (name === 'NotAllowedError' || name === 'SecurityError')
     return 'Camera permission denied. Allow access in the browser, then retry.'
   if (name === 'NotFoundError' || name === 'OverconstrainedError')
