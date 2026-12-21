@@ -9,28 +9,24 @@ Work started at `86acbcf`. Milestones are published to the working branch `codex
 - [x] 5. Integrated feedback, device-local speech scheduler and shared overlay. Hardware verification remains separate.
 - [x] 6. Built the responsive application, settings and local accounts. Visual QA continues under phase 11.
 - [x] 7. Implemented demo, inspection, routines, analytics, reports and recovery. Browser workflow verification continues under phase 10.
-- [ ] 8–9. Measure local runtime and review privacy and lifecycle controls.
-- [ ] 10–11. Unit, integration, end-to-end, accessibility and screenshot checks.
-- [ ] 12. Clean setup, startup, CI and distribution.
-- [ ] 13–14. Documentation, recruiter walkthrough, diff and release verification.
+- [x] 8. Measured the controller, storage and the local browser pipeline. Chrome processed 1,589 frames in 90 seconds at 17.64 FPS on a controlled 960 × 720 stream with one worker. The 24–30 FPS processing target remains hardware dependent.
+- [x] 9. Verified profile isolation, cookie flow, bounded requests, storage error handling, resource cleanup and log redaction. The native launcher listens on loopback.
+- [x] 10. Backend, frontend and three end-to-end suites passed in GitHub Actions at `356b967`. Repeat after changes.
+- [x] 11. Reviewed both themes and all seven sizes. The rerun captured 168 viewport screenshots, checked document width and controls, and scanned 48 views with axe. No violations under the selected automated rules. Landscape fullscreen has a separate test.
+- [x] 12. Clean Windows setup succeeded. Bash setup and browser checks passed on Linux CI. The first Docker build omitted the SQL schema. The isolated container started and reported a healthy built app and model at `dc6235f`.
+- [ ] 13–14. Publish measured documentation and example captures. Complete the final independent review and rerun from a clean clone.
 
-Checkpoint after transfer to FastAPI — 309 tests pass including the 26-entry controller matrix, API, isolation, reports and legacy-account fixtures. The auto-demo now keeps mobility cycles complete by default. Partial cycles remain selectable. Empty deletion requests fail validation. Socket integration tests use the actual loopback origin.
+## Progress at 15:49 UTC
 
-## Progress at 14:59 UTC
+The live model used generated test pixels. Missing frames returned neutral guidance, tracking recovered and camera tracks stopped. The local speech scheduler passed 18 timer tests, and mocked speech matched the visible browser correction. Real-world speaker and webcam checks remain separate. The first full browser test covered three simulated squat reps with two in range, one adjustment, reload, deletion and exports. Mobile account and timed routine tests passed. The four-line change to the root requirements file remains outside the rebuild.
 
-The production build, strict type check and lint passed. Chromium completed the default demo with three simulated reps, two in range and one torso correction. Reviewed desktop home, live and report screenshots. All 31 speech and camera unit tests passed after correcting DOM exception handling. Four Playwright camera tests passed including local model inference on a generated still streamed at 960 × 720, neutral tracking loss, reacquisition, error recovery and track release. Speaker scheduling was tested with mocks. The 31 controller tests include replacing unused steps in a twelve-step plan. Next run the complete session and account workflows, then the viewport matrix.
-
-| Phase | Remaining work | Estimated minutes |
+| Phase | Next step | ETC in minutes |
 |---|---|---:|
-| 0–1 | Baseline and audit complete | 0 |
-| 2 | Final contract review | 5–10 |
-| 3–4 | Controlled vision and controller tests completed | 0 |
-| 5 | Validate end-to-end cue synchronization | 5–10 |
-| 6 | Style and responsive corrections | 15–25 |
-| 7 | Verify analytics and report workflows | 10–15 |
-| 8–9 | Profiling and privacy review | 15–25 |
-| 10–11 | Browser QA and corrections | 20–35 |
-| 12 | Setup and CI | 10–15 |
-| 13–14 | Documentation and final checks | 20–25 |
+| 0–7 | Fixed eight reproduced range and paired-limb regressions, 321 backend tests pass | 0 |
+| 8–9 | Record timings and review resource bounds | 5–10 |
+| 10–11 | Review final screenshots and tests | 5–10 |
+| 12 | Repeat clean launch after final changes | 4–8 |
+| 13 | Publish the walkthrough, screenshots and reference guides | 10–20 |
+| 14 | Verify source, local data, test results and remote commit | 6–10 |
 
-Remaining estimate at 14:59 UTC is 90–135 minutes with overlapping work. Physical webcam and speaker validation are separate.
+Overall ETC is 25–40 minutes with overlapping work. Resume with release documentation and the final clean-clone checks. No deployment or merge is planned.
