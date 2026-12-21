@@ -1,5 +1,7 @@
 # AI-Physio: Technical Evaluation & Research Metrics
 
+> **Historical academic document.** This page describes the original prototype. Its estimates and technique claims are unverified for the current application. See the [studio architecture](ARCHITECTURE.md), [exercise rules](EXERCISE_ENGINE.md) and [measured performance](PERFORMANCE.md) for the current implementation.
+
 This document synthesizes the technical characteristics, biomechanical logic structures, and performance bounds of the AI-Physio rehabilitation platform, structured specifically for academic dissemination.
 
 ---

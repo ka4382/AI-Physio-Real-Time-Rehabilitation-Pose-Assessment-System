@@ -1,36 +1,32 @@
 # Implementation status
 
-Work started at `86acbcf`. Milestones are published to the working branch `codex/assessment-studio` only. Keep tests isolated from the existing database and exclude personal academic materials. The runtime uses separate locked dependencies.
+The local studio release candidate is on `codex/assessment-studio`, starting from `86acbcf`. The [release report](FINAL_RELEASE_REPORT.md) records the results and remaining limitations. The [audit register](AUDIT_REPORT.md) covers A01–A23. The [branch workflow](https://github.com/ka4382/AI-Physio-Real-Time-Rehabilitation-Pose-Assessment-System/actions/workflows/ci.yml?query=branch%3Acodex%2Fassessment-studio) reports results per commit.
 
-- [x] 0. Inventory, instructions, original working tree, SQLite read-only integrity and package checks.
-- [x] 1. Reproduce the old feedback path, record baseline and finish issue register.
-- [x] 2. FastAPI transport, validated contracts, owner-scoped store and Alembic copy migration. Read-only rehearsal compared every original row with backup and restart, including existing FK findings.
-- [x] 3–4. Geometry, side-aware exercise definitions, noise gating, timed holds, calibrated motion and deterministic landmark evaluation. Initial suite passed 272 tests. Device setup and live browser integration remain.
-- [x] 5. Integrated feedback, device-local speech scheduler and shared overlay. Hardware verification remains separate.
-- [x] 6. Built the responsive application, settings and local accounts. Visual QA continues under phase 11.
-- [x] 7. Implemented demo, inspection, routines, analytics, reports and recovery. Browser workflow verification continues under phase 10.
-- [ ] 8–9. Measure local runtime and review privacy and lifecycle controls.
-- [ ] 10–11. Unit, integration, end-to-end, accessibility and screenshot checks.
-- [ ] 12. Clean setup, startup, CI and distribution.
-- [ ] 13–14. Documentation, recruiter walkthrough, diff and release verification.
+## Delivery checklist
 
-Checkpoint after transfer to FastAPI — 309 tests pass including the 26-entry controller matrix, API, isolation, reports and legacy-account fixtures. The auto-demo now keeps mobility cycles complete by default. Partial cycles remain selectable. Empty deletion requests fail validation. Socket integration tests use the actual loopback origin.
-
-## Progress at 14:52 UTC
-
-The first production build, strict type check and lint passed. Chromium completed the default demo with three simulated reps, two in range and one torso correction. Reviewed desktop home, live and report screenshots. Next run the real local model against a controlled media stream and test speaker scheduling, failure cases and the viewport matrix.
-
-| Phase | Remaining work | Estimated minutes |
+| Phase | Completed work | Local ETC |
 |---|---|---:|
-| 0–1 | Baseline and audit complete | 0 |
-| 2 | Final contract review | 5–10 |
-| 3–4 | Browser vision validation | 10–20 |
-| 5 | Feedback tests | 15–25 |
-| 6 | Complete and style UI | 25–40 |
-| 7 | Demo, analytics and report screens | 15–25 |
-| 8–9 | Profiling and privacy review | 15–25 |
-| 10–11 | Browser QA and corrections | 35–55 |
-| 12 | Setup and CI | 10–15 |
-| 13–14 | Documentation and final checks | 20–25 |
+| 0 | Original working tree, tracked source, local evidence and database inventory. Preserved the four-line change in the historical requirements file. | 0 min |
+| 1 | Reproduced startup, registration, tracking, feedback, timing and logging issues. Audited all original exercise entries. | 0 min |
+| 2 | FastAPI service, WebSocket leases, owner isolation, validated contracts, Alembic copy migration and backup rehearsal. | 0 min |
+| 3 | Local MediaPipe browser worker, correct image proportions, side selection, confidence checks, filters, loss recovery and cleanup. | 0 min |
+| 4 | All 26 exercises have deterministic controller and rule coverage. Explicit limits separate 12 scored repetitions, 3 holds, 8 calibrated signals and 3 guided timers. | 0 min |
+| 5 | Unified event, local-only speech scheduler, affected joints, angle arcs, neutral tracking loss and cancellation. 18 speech tests and mocked browser playback passed. | 0 min |
+| 6 | Responsive studio screens, local profiles, settings, both themes, keyboard and focus controls. Fixed a hidden coaching cue in focus mode. | 0 min |
+| 7 | Demo, inspector, saved routines, recovery, activity reporting and PDF, CSV and JSON exports. Setup-only records stay out of activity totals. | 0 min |
+| 8 | Measured the old loop, controller, SQLite, smoothing and browser path. Generated-input Chrome tests reached 17.64 FPS and 26.99 FPS. | 0 min |
+| 9 | Restricted localhost service, scoped tokens, origin and input limits, storage conflict handling, redacted errors and clean Windows socket shutdown. | 0 min |
+| 10 | 321 pytest, 46 Vitest and 13 Chromium end-to-end tests passed. Production build, TypeScript, ESLint and Ruff passed. | 0 min |
+| 11 | 168 captures, 12 screens, seven sizes, two themes and 48 axe scans passed. Inspected the PDF and the exercise illustrations, including 69 selectable stages. | 0 min |
+| 12 | Clean Windows install from GitHub, native launch and offline demo. Linux verification and Docker Compose health checks exercised in GitHub Actions. | 0 min |
+| 13 | Replaced README, attached seven real application captures and published all engineering guides, changelog and interview demonstration. | 0 min |
+| 14 | Rechecked original database integrity, Git scope, catalog, local links and release evidence. Added regression coverage for reload after a frontend upgrade. | 0 min |
 
-Initial overall estimate at 14:43 UTC is 2.5–4 hours. This is a forecast, not measured effort. Physical webcam and speaker validation are separate.
+Overall local implementation ETC is **0 minutes**. Each push starts a separate GitHub check. See the linked workflow for the exact revision and outcome. The branch has no public deployment or merge.
+
+## Verification boundaries
+
+- The original SQLite file was opened read-only. Rehearsal compared source, backup, migrated copy and restart row by row. Its hash and existing foreign-key findings were unchanged. No orphan was assigned an invented owner.
+- Chromium supplied generated pixels to the real model and used a local speech stub for playback checks. Simulations and camera records are separate. Automated results do not establish clinical validity, full accessibility conformance or guaranteed throughput.
+- Physical webcam and speaker checks, mobile hardware, screen readers and macOS require the [device checklist](TESTING.md). Their duration depends on the devices available. For a demonstration now, use the [camera-free walkthrough](DEMO_SCRIPT.md).
+- To resume, inspect the current diff and latest workflow first. Use the isolated test environment and preserve any local coursework, legacy data and user edits.

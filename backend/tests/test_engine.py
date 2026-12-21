@@ -9,7 +9,7 @@ import pytest
 from backend.app.engine.catalog import CATALOG
 from backend.app.engine.demo import HEIGHT, WIDTH, cycle, pose
 from backend.app.engine.evaluator import Calibration, Evaluator
-from backend.app.engine.geometry import Filter, angle, other, required
+from backend.app.engine.geometry import Filter, Reading, angle, other, required
 
 exercises = pytest.mark.parametrize("ex", CATALOG.values(), ids=CATALOG.keys())
 
@@ -177,3 +177,34 @@ def test_calibration_rejects_tiny_signal():
     for n in range(100):
         cal.observe(n / 20, 0.003 * (n % 2))
     assert cal.finish() is None
+
+
+def segment_sequence(name, sequence, secondary):
+    ev = Evaluator(CATALOG[name], "left", 2)
+    if ev.ex.kind == "motion":
+        ev.learned = (0.0, 1.0)
+    results = []
+    for value in sequence:
+        reading = Reading("tracking", "Visible", [], 1.0, {"main": value, "other": secondary})
+        for _ in range(10):
+            results.append(ev.check(reading, len(results) * 0.04))
+    return [d.completion for d in results if d.completion]
+
+
+@pytest.mark.parametrize("name", ["sit_to_stand", "dead_bug", "bird_dog", "wall_slides"])
+def test_a_deep_bend_cannot_substitute_for_a_right_angle_start(name):
+    assert not segment_sequence(name, (25, 125, 165, 125, 25), 165)
+    assert len(segment_sequence(name, (90, 125, 165, 125, 90), 165)) == 1
+
+
+@pytest.mark.parametrize("name", ["dead_bug", "bird_dog", "wall_slides"])
+def test_paired_limb_rule_applies_across_the_entire_accepted_target_zone(name):
+    (rep,) = segment_sequence(name, (90, 120, 152, 120, 90), 90)
+    assert rep.correct is False and rep.issue
+    (good,) = segment_sequence(name, (90, 120, 152, 120, 90), 165)
+    assert good.correct
+
+
+def test_motion_needs_a_return_to_the_demonstrated_baseline():
+    assert not segment_sequence("calf_raises", (0, 0.5, 1, 0.5, -0.8), 0)
+    assert len(segment_sequence("calf_raises", (0, 0.5, 1, 0.5, 0), 0)) == 1

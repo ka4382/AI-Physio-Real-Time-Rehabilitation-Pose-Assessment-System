@@ -224,7 +224,8 @@ def pose(ex: Exercise, side: Side, amount: float, fault: bool = False) -> Pose:
         for part, point in (("heel", heel), ("toe", toe)):
             put(index(limb, part), point)
         if near and head is None:
-            head = extend(shoulder, 68, -80 + lean)
+            # Keep the head above the outstretched arms during the exaggerated squat fault.
+            head = extend(shoulder, 71, -80 + (0.42 * lean if name == "squat" else lean))
     for ear, s in ((7, 1), (8, -1)):
         put(ear, (head[0] + s * 24, head[1] + s * (24 * q if name == "neck_stretch" else 2)))
     put(0, (head[0] + (0 if name == "neck_stretch" else 25 * facing), head[1] + 4))

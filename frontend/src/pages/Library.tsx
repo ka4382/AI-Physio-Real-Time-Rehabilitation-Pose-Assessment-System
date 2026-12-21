@@ -67,7 +67,7 @@ export function Library() {
             value={get(k)}
             onChange={(e) => change(k, e.target.value)}
           >
-            <option value="">{k === 'region' ? 'All body regions' : 'All difficulties'}</option>
+            <option value="">{k === 'region' ? 'All regions' : 'All levels'}</option>
             {choices(k).map((v) => (
               <option key={v}>{v}</option>
             ))}
@@ -168,13 +168,15 @@ function ExerciseDetail({ ex }: { ex: Exercise }) {
       <div className="split detail">
         <section className="panel demonstration">
           <Illustration ex={ex} stage={stage} />
-          <div className="segmented" role="group" aria-label="Illustration stage">
-            {(ex.timed ? ['Position'] : ['Start', 'Midpoint', 'Target']).map((text, i) => (
-              <button key={text} aria-pressed={ex.timed || stage === i} onClick={() => show(i)}>
-                {text}
-              </button>
-            ))}
-          </div>
+          {ex.kind !== 'hold' && (
+            <div className="segmented" role="group" aria-label="Illustration stage">
+              {['Start', 'Midpoint', ex.kind === 'guided' ? 'End' : 'Target'].map((text, i) => (
+                <button key={text} aria-pressed={stage === i} onClick={() => show(i)}>
+                  {text}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="card-copy">
             <h2>How to move</h2>
             <ol className="steps">

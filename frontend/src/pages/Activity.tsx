@@ -216,7 +216,7 @@ function Calendar({
 export function Dashboard() {
   const { profile, exercises } = useStudio()
   const { data, error, retry } = useRuns('camera')
-  const completed = data?.filter((r) => r.ended) ?? []
+  const completed = exerciseOnly(data?.filter((r) => r.ended) ?? [], '')
   const open = data?.filter((r) => !r.ended)
   const last = exercises.find((ex) => ex.id === completed[0]?.parts.at(-1)?.exercise)
   const quick =
@@ -402,12 +402,14 @@ export function Analytics() {
               <small>Most reps or longest timed interval in a single set, within your selection.</small>
               {ids.map((key) => {
                 const parts = runs.flatMap((w) => w.parts).filter((p) => p.exercise === key)
+                const inRange = rate(sum(parts))
                 return (
                   <div key={key} className="row between">
                     <div>
                       <strong>{parts[0].name}</strong>
                       <small>
-                        {parts.length} sets · {percent(rate(sum(parts)))} in range
+                        {parts.length} {parts.length === 1 ? 'set' : 'sets'} ·{' '}
+                        {inRange === null ? 'Unscored' : percent(inRange) + ' in range'}
                       </small>
                     </div>
                     <span className="tag">

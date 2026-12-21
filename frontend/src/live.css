@@ -214,6 +214,7 @@
 }
 .phase {
   color: var(--blue);
+  text-transform: capitalize;
   font-size: 0.88rem;
   text-align: right;
 }
@@ -288,24 +289,24 @@ progress::-webkit-progress-value {
   font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
 }
-.guidance,
+.setup-guide,
 .tools,
 .inspector {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.guidance p,
+.setup-guide p,
 .inspector p {
   font-size: 0.89rem;
   line-height: 1.5;
 }
-.guidance h2,
+.setup-guide h2,
 .inspector h2 {
   font-size: 1.03rem;
 }
 .tools .text-btn,
-.guidance .text-btn {
+.setup-guide .text-btn {
   min-height: 38px;
   font-size: 0.86rem;
 }
@@ -327,7 +328,7 @@ progress::-webkit-progress-value {
   float: right;
 }
 .focus .tools,
-.focus .guidance,
+.focus .setup-guide,
 .focus .inspector {
   display: none;
 }
@@ -534,7 +535,17 @@ progress::-webkit-progress-value {
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .live-page.full .live-head {
+    height: 48px;
+    min-height: 48px;
+    padding: 0 10px;
+    flex-wrap: nowrap;
+  }
+  .live-page.full .live-head .brand,
+  .live-page.full .live-title .tag {
     display: none;
+  }
+  .live-page.full .live-title h1 {
+    font-size: 1rem;
   }
   .live-page.full .live-body {
     display: grid;
@@ -543,11 +554,11 @@ progress::-webkit-progress-value {
     padding: 6px;
   }
   .live-page.full .viewfinder {
-    height: calc(100dvh - 94px);
+    height: calc(100dvh - 142px);
     min-height: 0;
   }
   .live-page.full .coach {
-    max-height: calc(100dvh - 15px);
+    max-height: calc(100dvh - 63px);
     display: flex;
     overflow: auto;
   }

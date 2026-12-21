@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import {
@@ -89,6 +89,37 @@ function Navigation() {
   )
 }
 
+// A tab that spans an upgrade may still request the previous build's page chunks.
+// Reloading the current URL reuses its saved run ID instead of creating a second run.
+class PageBoundary extends Component<{ children: ReactNode }> {
+  override state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  override render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <main className="boot">
+        <section className="panel empty" role="alert">
+          <h1>Couldn’t open this page</h1>
+          <p>
+            The local app may have been updated or interrupted. Reload to try again. You can also
+            reopen saved sessions from History.
+          </p>
+          <div className="actions">
+            <button className="primary" onClick={() => window.location.reload()}>
+              Reload page
+            </button>
+            <a className="secondary" href="/">
+              Return home
+            </a>
+          </div>
+        </section>
+      </main>
+    )
+  }
+}
+
 function App() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -154,8 +185,10 @@ function App() {
 }
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
-    <Provider>
-      <App />
-    </Provider>
+    <PageBoundary>
+      <Provider>
+        <App />
+      </Provider>
+    </PageBoundary>
   </BrowserRouter>,
 )

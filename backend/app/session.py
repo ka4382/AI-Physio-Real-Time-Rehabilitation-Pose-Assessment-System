@@ -4,10 +4,10 @@ import math
 from dataclasses import asdict, replace
 from datetime import UTC, datetime
 
-from .contracts import Action, Frame, Rep, ScenarioChange, SetLog, Switch, Workout
+from .contracts import Action, Frame, Rep, ScenarioChange, SetLog, SideChange, Switch, Workout
 from .engine.demo import HEIGHT, WIDTH, cycle, pose, simulate
 from .engine.evaluator import Calibration, Decision, Evaluator
-from .engine.geometry import GAP, Filter, Reading, required
+from .engine.geometry import GAP, Filter, Reading, angle_axes, required
 
 
 def utcstamp():
@@ -84,6 +84,11 @@ class Session:
             self._quiet("rest", "Rest before the next set.")
         self.dirty = True
 
+    @property
+    def can_change_side(self):
+        item = self.run.current
+        return self.status == "setup" and item.number == 1 and not item.seconds and not item.events
+
     def _controls(self, cmd, now):
         w = self.run
         if cmd.kind == "end":
@@ -113,7 +118,12 @@ class Session:
             self.status = "countdown"
             self.deadline = now + 3
             self.cue = Decision("Countdown", "Get ready.")
-        elif isinstance(cmd, Switch) and len(w.steps) < 12:
+        elif isinstance(cmd, SideChange) and self.can_change_side and cmd.side != w.step.side:
+            # The selected side belongs to the whole step. Never relabel saved work.
+            w.steps[w.current.step] = w.step.model_copy(update={"side": cmd.side})
+            self._setup()
+            self.dirty = True
+        elif isinstance(cmd, Switch) and w.current.step < 11:
             # A switch preserves every finished set and any credited work in the current one.
             # It replaces the remaining plan after the user's confirmation.
             old = w.current
@@ -246,7 +256,7 @@ class Session:
                 item.issues[issue] = item.issues.get(issue, 0) + 1
             self.last_issue = issue
 
-    def handle(self, cmd: Frame | Action | ScenarioChange | Switch, now: float):
+    def handle(self, cmd: Frame | Action | ScenarioChange | Switch | SideChange, now: float):
         if cmd.seq <= self.last_seq:
             return None
         self.last_seq = cmd.seq
@@ -271,8 +281,12 @@ class Session:
             else 0
         )
         terminal = d.completion is not None
+        side = d.completion.side if terminal and r.valid else self.evaluator.side
         # Step completion is an event, not a persistent command acknowledgement.
         if terminal:
+            if not r.valid:
+                # Keep the final outcome, but current cues belong to the new (untracked) state.
+                d = Decision(self.status.title(), r.note, "neutral", completion=d.completion)
             self.cue = (
                 replace(d, completion=None)
                 if self.status == "running"
@@ -306,13 +320,15 @@ class Session:
             "index": log.step,
             "stepCount": len(w.steps),
             "set": log.number,
-            "side": self.evaluator.side,
-            "needed": sorted(required(w.exercise, self.evaluator.side)),
+            "side": side,
+            "needed": sorted(required(w.exercise, side)),
+            "axes": angle_axes(w.exercise, side) if r.valid else [],
             "count": len(log.events),
             "correct": sum(e.correct is True for e in log.events),
             "seconds": w.seconds,
             "remaining": remaining,
             "ready": self.ready,
+            "canChangeSide": self.can_change_side,
             "scenario": self.scenario,
             "angles": {k: round(v, 3) for k, v in r.values.items()},
             "points": r.points,

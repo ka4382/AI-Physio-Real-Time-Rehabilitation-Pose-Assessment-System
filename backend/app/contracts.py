@@ -209,6 +209,11 @@ class Switch(Command):
     step: Step
 
 
+class SideChange(Command):
+    kind: Literal["side"]
+    side: Side
+
+
 COMMAND = TypeAdapter(
-    Annotated[Frame | Action | ScenarioChange | Switch, Field(discriminator="kind")]
+    Annotated[Frame | Action | ScenarioChange | Switch | SideChange, Field(discriminator="kind")]
 )

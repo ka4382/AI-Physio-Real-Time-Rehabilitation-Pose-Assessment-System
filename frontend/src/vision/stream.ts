@@ -85,11 +85,13 @@ export class LiveConnection {
       this.fail(
         code === 4409
           ? 'This session is already open in another tab. Close it there to reconnect.'
-          : code === 4401
-            ? 'Your profile changed. Reload this page.'
-            : code === 4404
-              ? 'This session is unavailable for the active profile.'
-              : 'Connection lost. Reconnect to resume from the last saved set.',
+          : code === 1011
+            ? 'The local service interrupted the session. Reconnect to check your saved work.'
+            : code === 4401
+              ? 'Your profile changed. Reload this page.'
+              : code === 4404
+                ? 'This session is unavailable for the active profile.'
+                : 'Connection lost. Reconnect to resume from the last saved set.',
       )
     }
     document.addEventListener('visibilitychange', this.visibility)
@@ -101,6 +103,9 @@ export class LiveConnection {
       this.speech.stop()
       if (['running', 'learning', 'countdown'].includes(this.latest?.status ?? ''))
         this.send({ kind: 'pause' })
+    } else {
+      // Background tabs do not run animation frames. Allow a fresh setup sample on return.
+      this.received = performance.now()
     }
   }
   private onState(state: State) {
@@ -117,8 +122,11 @@ export class LiveConnection {
       this.events.finish()
       return
     }
-    if (state.status === 'running' && !document.hidden && state.event.expires > Date.now())
-      this.speech.accept(state.event)
+    if (state.status === 'running' && state.event.expires <= Date.now()) {
+      this.speech.stop()
+      return
+    }
+    if (state.status === 'running' && !document.hidden) this.speech.accept(state.event)
     else if (state.status !== this.latest?.status) this.speech.stop()
     if (now - this.window >= 1000) {
       this.stats.fps = Math.round((this.count * 1000) / (now - this.window))
@@ -129,6 +137,17 @@ export class LiveConnection {
     this.latest = state
     this.received = now
     this.events.state(state)
+    if (
+      !this.demo &&
+      !document.hidden &&
+      !this.waiting &&
+      !this.control &&
+      state.status !== 'paused' &&
+      state.status !== 'rest'
+    ) {
+      // Reuse the vacant inference slot immediately if the camera has a newer frame.
+      void this.camera?.sample()
+    }
   }
   private frame(frame: Frame) {
     if (
@@ -157,10 +176,12 @@ export class LiveConnection {
       this.fail('Tracking stopped. Check your camera or connection and reconnect.')
       return
     }
-    if (this.waiting || this.control || time - this.last < (status === 'rest' ? 180 : 31)) return
-    this.last = time
-    if (this.demo || status === 'rest') this.frame({ kind: 'frame' })
-    else void this.camera?.sample()
+    if (this.waiting || this.control) return
+    if (this.demo || status === 'rest') {
+      if (time - this.last < (status === 'rest' ? 180 : 31)) return
+      this.last = time
+      this.frame({ kind: 'frame' })
+    } else void this.camera?.sample()
   }
   send = (cmd: Command) => {
     if (this.closed || this.ws?.readyState !== WebSocket.OPEN) return

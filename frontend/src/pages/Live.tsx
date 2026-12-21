@@ -234,7 +234,10 @@ function SessionView({ run }: { run: Run }) {
     }
     const connection = new LiveConnection(run.id, demo, speak, {
       state: (s) => {
-        station.current = Date.now()
+        station.current =
+          ['running', 'learning', 'countdown'].includes(s.status) || (s.status === 'setup' && s.ready)
+            ? s.event.expires
+            : 0
         setExpired(false)
         setState(s)
         if (demo) setNote('')
@@ -250,12 +253,12 @@ function SessionView({ run }: { run: Run }) {
       devices: cameras,
     })
     const expire = setInterval(() => {
-      if (station.current && Date.now() - station.current > 800) {
+      if (station.current && Date.now() >= station.current) {
         setExpired(true)
         speak.stop()
         station.current = 0
       }
-    }, 100)
+    }, 50)
     channel.current = connection
     connection.open(video.current!, prefs.camera)
     if (!demo) {
@@ -394,6 +397,7 @@ function SessionView({ run }: { run: Run }) {
                   width={state.width}
                   height={state.height}
                   required={state.needed}
+                  axes={state.axes}
                   affected={event?.affected}
                   accent={color[severity]}
                 />
@@ -554,13 +558,14 @@ function SessionView({ run }: { run: Run }) {
               </div>
               <div className="phase">
                 <Activity />
+                {ex.rule.alternate && tracked && state ? state.side + ' · ' : ''}
                 {waiting ? 'Waiting' : rest ? 'Rest' : (event?.phase ?? 'Setup')}
               </div>
             </div>
             <progress max="1" value={progress} aria-label="Target progress" />
             {!timed && ex.kind === 'rep' && count > 0 && (
               <small>
-                {state?.correct} of {count} reps in range
+                {state?.correct} of {count} {count === 1 ? 'rep' : 'reps'} in range
               </small>
             )}
             <div className={'cue ' + severity} data-testid="cue" role="status" aria-atomic="true">
@@ -591,9 +596,25 @@ function SessionView({ run }: { run: Run }) {
             )}
           </section>
           {(setup || learning || paused || rest) && (
-            <section className="panel guidance">
+            <section className="panel setup-guide">
               <h2>{demo ? 'Practice setup' : 'Camera setup'}</h2>
               <p>{ex.camera}</p>
+              {!demo && state?.canChangeSide && (
+                <div className="row between">
+                  <small>{ex.rule.alternate ? 'First side' : 'Tracked side'}</small>
+                  <div className="segmented" role="group" aria-label="Tracked side">
+                    {(['left', 'right'] as const).map((side) => (
+                      <button
+                        key={side}
+                        aria-pressed={step.side === side}
+                        onClick={() => channel.current?.send({ kind: 'side', side })}
+                      >
+                        {side === 'left' ? 'Left' : 'Right'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <p>{ex.steps[0]}</p>
               <small>Keep in view · {state?.needed.map(joint).join(', ') || 'Checking landmarks'}</small>
               {ex.kind === 'motion' && (

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { Pose } from '../types'
 
 const segments = [
@@ -46,6 +47,7 @@ export function Skeleton({
   accent = '#5cf4cf',
   affected = [],
   required = [],
+  axes = [],
   figure = false,
   compact = false,
 }: {
@@ -55,6 +57,7 @@ export function Skeleton({
   accent?: string
   affected?: number[]
   required?: number[]
+  axes?: [number, number, number][]
   figure?: boolean
   compact?: boolean
 }) {
@@ -63,6 +66,34 @@ export function Skeleton({
     return p ? [p[0] * width, p[1] * height] : null
   }
   const scale = Math.max(width, height) / 960
+  // Use native image coordinates. The same transform mirrors both video and SVG.
+  const arc = ([i, j, k]: [number, number, number]) => {
+    const a = xy(i),
+      b = xy(j),
+      c = xy(k)
+    if (!a || !b || !c) return null
+    const ux = a[0] - b[0],
+      uy = a[1] - b[1],
+      vx = c[0] - b[0],
+      vy = c[1] - b[1]
+    const u = Math.hypot(ux, uy),
+      v = Math.hypot(vx, vy)
+    const radius = Math.min(59 * scale, u * 0.39, v * 0.39)
+    if (radius < 22 * scale) return null
+    const start = [b[0] + (radius * ux) / u, b[1] + (radius * uy) / u]
+    const end = [b[0] + (radius * vx) / v, b[1] + (radius * vy) / v]
+    const turn = ux * vy - uy * vx > 0 ? 1 : 0
+    const d =
+      'M ' + start.join(' ') + ' A ' + radius + ' ' + radius + ' 0 0 ' + turn + ' ' + end.join(' ')
+    const color = affected.includes(j) ? accent : '#83e9ff'
+    return (
+      <g key={j} data-joint={j}>
+        <path d={d + ' L ' + b.join(' ') + ' Z'} fill={color} fillOpacity={0.12} />
+        <path d={d} fill="none" stroke="#001725" strokeWidth={6 * scale} />
+        <path d={d} fill="none" stroke={color} strokeWidth={3.5 * scale} strokeLinecap="round" />
+      </g>
+    )
+  }
   const line = (a: number, b: number, w: number, c: string, key: string) => {
     const u = xy(a),
       v = xy(b)
@@ -87,8 +118,75 @@ export function Skeleton({
   const head = middle(ears),
     chest = middle(shoulders),
     waist = middle(hips)
-  const poly = [...shoulders, ...hips.reverse()].map((p) => p?.join(',')).join(' ')
-  const limbs = segments.slice(4)
+  const gradient = useId()
+  // The demonstration underlay is constructed from the same points as the overlay.
+  // Draw a tapered segment in local coordinates, then rotate it into the pose.
+  const segment = (a: number[], b: number[], start: number, end: number, fill: string, key: string) => {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1]
+    const length = Math.hypot(dx, dy)
+    if (length < 1) return null
+    const turn = (Math.atan2(dy, dx) * 180) / Math.PI
+    const bulge = Math.max(start, end) * 1.15
+    const path = [
+      'M',
+      0,
+      -start,
+      'Q',
+      length * 0.37,
+      -bulge,
+      length,
+      -end,
+      'A',
+      end,
+      end,
+      0,
+      0,
+      1,
+      length,
+      end,
+      'Q',
+      length * 0.41,
+      bulge,
+      0,
+      start,
+      'A',
+      start,
+      start,
+      0,
+      0,
+      1,
+      0,
+      -start,
+      'Z',
+    ].join(' ')
+    return (
+      <path
+        key={key}
+        transform={'translate(' + a.join(' ') + ') rotate(' + turn + ')'}
+        d={path}
+        fill={fill}
+        stroke="#a2d4e5"
+        strokeOpacity=".22"
+        strokeWidth="1.6"
+      />
+    )
+  }
+  const near = required.includes(26) || required.includes(14) ? 1 : 0
+  const limb = (side: number) => {
+    const fill = side === near ? 'url(#' + gradient + ')' : '#2b506b'
+    return [
+      [11, 13, 23, 17],
+      [13, 15, 18, 12],
+      [23, 25, 34, 23],
+      [25, 27, 23, 14],
+      [29, 31, 16, 12],
+    ].map(([a, b, r, s]) => {
+      const u = xy(a + side),
+        v = xy(b + side)
+      return u && v ? segment(u, v, r, s, fill, String(a)) : null
+    })
+  }
   const outline = compact ? 10 : 5
   return (
     <svg
@@ -99,35 +197,42 @@ export function Skeleton({
     >
       {figure && head && chest && waist && (
         <g>
-          {limbs.map(([a, b], i) =>
-            line(a, b, b > 28 ? 23 : b > 22 ? 51 : 39, a % 2 ? '#456c88' : '#34566f', 'body' + i),
-          )}
+          <defs>
+            <linearGradient id={gradient} x1="0%" x2="0%" y1="0%" y2="100%">
+              <stop offset="0%" stopColor="#789db1" />
+              <stop offset="36%" stopColor="#537e97" />
+              <stop offset="100%" stopColor="#2e536f" />
+            </linearGradient>
+          </defs>
+          <g>{limb(1 - near)}</g>
           <line
             x1={head[0]}
             y1={head[1]}
             x2={chest[0]}
             y2={chest[1]}
             stroke="#568096"
-            strokeWidth="35"
+            strokeWidth="31"
           />
-          <polygon
-            points={poly}
-            stroke="#416580"
-            strokeLinejoin="round"
-            strokeWidth="64"
-            fill="#416580"
+          {segment(
+            chest,
+            waist,
+            Math.max(42, Math.abs(chest[0] - shoulders[0]![0])),
+            Math.max(39, Math.abs(waist[0] - hips[0]![0])),
+            'url(#' + gradient + ')',
+            'torso',
+          )}
+          <ellipse
+            cx={head[0]}
+            cy={head[1]}
+            rx="35"
+            ry="41"
+            fill={'url(#' + gradient + ')'}
+            stroke="#a2d4e5"
+            strokeOpacity=".68"
+            strokeWidth="2"
           />
-          <line
-            x1={chest[0]}
-            y1={chest[1]}
-            x2={waist[0]}
-            y2={waist[1]}
-            stroke="#416580"
-            strokeWidth="74"
-            strokeLinecap="round"
-          />
-          <circle cx={head[0]} cy={head[1]} r="46" fill="#7496ab" stroke="#b8d1db" strokeWidth="3" />
-          {line(7, 8, 5, '#d6ecf6', 'ears')}
+          {required.includes(7) && required.includes(8) && line(7, 8, 4, '#d6ecf6', 'ears')}
+          <g>{limb(near)}</g>
         </g>
       )}
       {segments.map(([a, b], i) => line(a, b, outline + 4, '#001b2e88', 'shade' + i))}
@@ -144,9 +249,9 @@ export function Skeleton({
           'edge' + i,
         ),
       )}
+      {axes.map(arc)}
       {points.map((p, i) => {
-        if (!p || (i < 11 && i !== 7 && i !== 8 && !required.includes(i)) || (i > 16 && i < 23))
-          return null
+        if (!p || (i < 11 && !required.includes(i)) || (i > 16 && i < 23)) return null
         const x = p[0] * width,
           y = p[1] * height
         const flag = affected.includes(i),

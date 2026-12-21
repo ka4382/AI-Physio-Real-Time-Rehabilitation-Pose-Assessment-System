@@ -189,7 +189,12 @@ export default function Routines() {
                 <div key={n} className="row between">
                   <span>{find(s.exercise).name}</span>
                   <small>
-                    {s.sets} × {s.target} {find(s.exercise).timed ? 's' : 'reps'}
+                    {s.sets} × {s.target}{' '}
+                    {find(s.exercise).timed
+                      ? 's'
+                      : find(s.exercise).kind === 'motion'
+                        ? 'cycles'
+                        : 'reps'}
                   </small>
                 </div>
               ))}

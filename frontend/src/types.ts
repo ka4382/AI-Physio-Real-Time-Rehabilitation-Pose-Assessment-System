@@ -100,11 +100,13 @@ export type State = {
   set: number
   side: Side
   needed: number[]
+  axes: [number, number, number][]
   count: number
   correct: number
   seconds: number
   remaining: number
   ready: boolean
+  canChangeSide: boolean
   scenario: Scenario
   event: EventState
   angles: Record<string, number>
@@ -115,6 +117,7 @@ export type State = {
 export type Command =
   | { kind: 'start' | 'pause' | 'resume' | 'reset' | 'end' | 'skip' | 'retry' }
   | { kind: 'switch'; step: Step }
+  | { kind: 'side'; side: Side }
   | { kind: 'scenario'; scenario: Scenario }
 export type Frame = { kind: 'frame'; width?: number; height?: number; points?: Pose }
 export type AudioPrefs = {
