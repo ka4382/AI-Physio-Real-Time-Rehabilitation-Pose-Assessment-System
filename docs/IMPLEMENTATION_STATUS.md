@@ -6,9 +6,9 @@ Work started at `86acbcf`. Milestones are published to the working branch `codex
 - [x] 1. Reproduce the old feedback path, record baseline and finish issue register.
 - [x] 2. FastAPI transport, validated contracts, owner-scoped store and Alembic copy migration. Read-only rehearsal compared every original row with backup and restart, including existing FK findings.
 - [x] 3–4. Geometry, side-aware exercise definitions, noise gating, timed holds, calibrated motion and deterministic landmark evaluation. Initial suite passed 272 tests. Device setup and live browser integration remain.
-- [ ] 5. Unified feedback, on-device speech and synchronized overlays.
-- [ ] 6. Responsive application, settings and local accounts.
-- [ ] 7. Demo, inspection, routines, analytics, reports and recovery.
+- [x] 5. Integrated feedback, device-local speech scheduler and shared overlay. Hardware verification remains separate.
+- [x] 6. Built the responsive application, settings and local accounts. Visual QA continues under phase 11.
+- [x] 7. Implemented demo, inspection, routines, analytics, reports and recovery. Browser workflow verification continues under phase 10.
 - [ ] 8–9. Measure local runtime and review privacy and lifecycle controls.
 - [ ] 10–11. Unit, integration, end-to-end, accessibility and screenshot checks.
 - [ ] 12. Clean setup, startup, CI and distribution.
@@ -16,9 +16,9 @@ Work started at `86acbcf`. Milestones are published to the working branch `codex
 
 Checkpoint after transfer to FastAPI — 309 tests pass including the 26-entry controller matrix, API, isolation, reports and legacy-account fixtures. The auto-demo now keeps mobility cycles complete by default. Partial cycles remain selectable. Empty deletion requests fail validation. Socket integration tests use the actual loopback origin.
 
-## Progress at 14:43 UTC
+## Progress at 14:52 UTC
 
-Next action is to complete the browser routes, then exercise camera, speech, overlay and recovery against this server with an isolated PHYSIO_DB. The local model checksum passed. Library, routine, live control, camera and speech modules are written but have not yet been browser-verified.
+The first production build, strict type check and lint passed. Chromium completed the default demo with three simulated reps, two in range and one torso correction. Reviewed desktop home, live and report screenshots. Next run the real local model against a controlled media stream and test speaker scheduling, failure cases and the viewport matrix.
 
 | Phase | Remaining work | Estimated minutes |
 |---|---|---:|
