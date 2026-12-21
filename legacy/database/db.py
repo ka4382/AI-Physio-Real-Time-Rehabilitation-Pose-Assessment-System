@@ -1,6 +1,8 @@
 import sqlite3
 import os
-from config import Config
+from pathlib import Path
+
+from ..config import Config
 from werkzeug.security import generate_password_hash, check_password_hash
 
 def get_connection():
@@ -10,9 +12,9 @@ def get_connection():
 
 def init_db():
     os.makedirs(os.path.dirname(Config.DATABASE_PATH), exist_ok=True)
-    schema_path = os.path.join(os.path.dirname(__file__), '..', 'backend', 'migrations', 'sql', '0001_legacy.sql')
+    schema_path = Path(__file__).resolve().parents[2] / 'backend' / 'migrations' / 'sql' / '0001_legacy.sql'
     conn = get_connection()
-    with open(schema_path, 'r') as f:
+    with schema_path.open(encoding='utf-8') as f:
         conn.executescript(f.read())
     conn.commit()
     conn.close()

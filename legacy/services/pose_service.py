@@ -4,7 +4,7 @@ import numpy as np
 import base64
 import time
 import logging
-from services.angle_service import get_joint_angles, extract_landmark
+from .angle_service import get_joint_angles, extract_landmark
 
 logger = logging.getLogger(__name__)
 

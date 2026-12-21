@@ -3,7 +3,7 @@ from .arm_raise import ArmRaiseExercise
 from .bicep import BicepExercise
 from .neck import NeckExercise
 from .dynamic import DynamicExercise
-from services.exercise_service import EXERCISES
+from ..services.exercise_service import EXERCISES
 
 def get_exercise_handler(name):
     # Map the raw string sent by UI to the handler class
