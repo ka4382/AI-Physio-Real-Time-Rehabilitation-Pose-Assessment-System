@@ -20,10 +20,10 @@ import Home from './pages/Home'
 import { Library, Detail } from './pages/Library'
 import { Account, Settings } from './pages/Settings'
 import { History as HistoryPage, Summary } from './pages/History'
-import './base.css'
-import './styles.css'
-import './pages.css'
-import './live.css'
+import './styles/base.css'
+import './styles/fonts.css'
+import './styles/pages.css'
+import './styles/live.css'
 
 const Live = lazy(() => import('./pages/Live'))
 const Routines = lazy(() => import('./pages/Routines'))
