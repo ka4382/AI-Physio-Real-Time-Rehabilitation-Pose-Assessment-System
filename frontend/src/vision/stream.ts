@@ -117,8 +117,11 @@ export class LiveConnection {
       this.events.finish()
       return
     }
-    if (state.status === 'running' && !document.hidden && state.event.expires > Date.now())
-      this.speech.accept(state.event)
+    if (state.status === 'running' && state.event.expires <= Date.now()) {
+      this.speech.stop()
+      return
+    }
+    if (state.status === 'running' && !document.hidden) this.speech.accept(state.event)
     else if (state.status !== this.latest?.status) this.speech.stop()
     if (now - this.window >= 1000) {
       this.stats.fps = Math.round((this.count * 1000) / (now - this.window))

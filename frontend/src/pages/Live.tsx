@@ -234,7 +234,7 @@ function SessionView({ run }: { run: Run }) {
     }
     const connection = new LiveConnection(run.id, demo, speak, {
       state: (s) => {
-        station.current = Date.now()
+        station.current = s.status === 'running' ? s.event.expires : 0
         setExpired(false)
         setState(s)
         if (demo) setNote('')
@@ -250,12 +250,12 @@ function SessionView({ run }: { run: Run }) {
       devices: cameras,
     })
     const expire = setInterval(() => {
-      if (station.current && Date.now() - station.current > 800) {
+      if (station.current && Date.now() >= station.current) {
         setExpired(true)
         speak.stop()
         station.current = 0
       }
-    }, 100)
+    }, 50)
     channel.current = connection
     connection.open(video.current!, prefs.camera)
     if (!demo) {
