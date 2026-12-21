@@ -11,7 +11,7 @@ Start with [local health](http://127.0.0.1:8765/api/health) in the same browser 
 | npm fails, engine warning or missing npm | Check `node --version` and `npm.cmd --version` in a new Windows terminal. Prefer Node 24 LTS. Rerun setup after switching versions. |
 | Model download or checksum failure | Check network access to storage.googleapis.com and the active trust store. Restore the locked package tree with setup. [assets.py](../scripts/assets.py) rejects an unexpected digest. Keep verification enabled. |
 | Address in use | Check for a running instance. Stop your own previous server or choose an unused `PHYSIO_PORT`. The Vite development proxy assumes port 8765. |
-| Missing assets, 503 or old client after an upgrade | Rerun setup, restart Python and hard reload. Confirm that `frontend/dist/index.html` and `frontend/dist/vision` exist. A source HTML file opened directly from disk cannot reach the app. |
+| Missing assets, 503 or old client after an upgrade | If the build just changed, select **Reload page** to reopen the same URL. If files are still missing, rerun setup, restart Python and hard reload. Confirm that `frontend/dist/index.html` and `frontend/dist/vision` exist. A source HTML file opened directly from disk cannot reach the app. |
 | Connection unavailable or 403 | Start the local service. Use the link printed by the launcher. Keep the same 127.0.0.1 or localhost origin for the full session and allow cookies. Disable remote proxies for loopback. |
 | Database initialization fails | Stop extra instances. Check free space, local directory permissions and distinct source/destination paths. Keep the old database and all sidecars intact. Use the [copy recovery procedure](DEPLOYMENT.md). |
 

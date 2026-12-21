@@ -46,7 +46,7 @@ On minimal Linux runners install Chromium system dependencies with `frontend/nod
 | [Browser units](../frontend/tests) | Component behavior, weighted analytics, local dates, camera track cleanup and speech priority, cancellation, cooldown, watchdog and fallback. |
 | [Camera flow](../frontend/tests/e2e/camera.spec.ts) | Permission denied, absent and busy devices. A canvas supplies real pixels to the bundled MediaPipe worker. Check orientation controls, visible knee, disappearance, reacquisition, zero stationary reps, loopback requests and track release. |
 | [Coaching flow](../frontend/tests/e2e/coaching.spec.ts) | Three simulated squats, one recorded adjustment, text and mocked speech match, PDF/CSV download, history persistence, analytics, interruption, duplicate tab, reset, switch, timed work, focus mode and landscape fullscreen. |
-| [Studio flow](../frontend/tests/e2e/studio.spec.ts) | Service failure and recovery, missing movement, empty history, mobile navigation, no-date registration, profile persistence, data export, deletion and a saved multi-step routine. |
+| [Studio flow](../frontend/tests/e2e/studio.spec.ts) | Missing page bundle and same-run reload, setup-only activity exclusion, service recovery, missing movement, empty history, mobile navigation, no-date registration, profile persistence, data export, deletion and a saved multi-step routine. |
 
 For a focused check use `npm --prefix frontend run e2e -- camera.spec.ts`. Set `TEST_PORT` to another free port if 8876 is occupied. The [timing harness](PERFORMANCE.md) runs separately. When diagnosing failures, inspect the local traces in `frontend/test-results` and the server log before rerunning a test.
 

@@ -24,6 +24,7 @@ The working branch builds on `86acbcf`. This entry describes the candidate in th
 - Copy the historical SQLite source on first use, snapshot existing data before upgrading and preserve pre-existing inconsistencies without guessing ownership.
 - Fix registration without a birth date, contradictory completion feedback, missing-pose success, false static reps, pause timing, duplicate session starts and cross-profile access.
 - Fix focus mode hiding a live cue, Windows socket teardown errors and the missing legacy schema in the initial container build.
+- Preserve empty setup records without awarding activity credit, expose all guided preview stages and offer same-run recovery after a client update.
 
 ### Developer workflow
 
