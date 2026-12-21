@@ -562,7 +562,7 @@ function SessionView({ run }: { run: Run }) {
             <progress max="1" value={progress} aria-label="Target progress" />
             {!timed && ex.kind === 'rep' && count > 0 && (
               <small>
-                {state?.correct} of {count} reps in range
+                {state?.correct} of {count} {count === 1 ? 'rep' : 'reps'} in range
               </small>
             )}
             <div className={'cue ' + severity} data-testid="cue" role="status" aria-atomic="true">
