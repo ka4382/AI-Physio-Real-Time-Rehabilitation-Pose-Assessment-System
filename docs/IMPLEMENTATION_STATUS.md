@@ -14,19 +14,23 @@ Work started at `86acbcf`. Milestones are published to the working branch `codex
 - [x] 10. Backend, frontend and three end-to-end suites passed in GitHub Actions at `356b967`. Repeat after changes.
 - [x] 11. Reviewed both themes and all seven sizes. The rerun captured 168 viewport screenshots, checked document width and controls, and scanned 48 views with axe. No violations under the selected automated rules. Landscape fullscreen has a separate test.
 - [x] 12. Clean Windows setup succeeded. Bash setup and browser checks passed on Linux CI. The first Docker build omitted the SQL schema. The isolated container started and reported a healthy built app and model at `dc6235f`.
-- [ ] 13–14. Publish measured documentation and example captures. Complete the final independent review and rerun from a clean clone.
+- [ ] 13. Published seven screenshots, architecture, feedback, exercise rules, API and deployment guides. Remaining work is the testing, performance and demonstration material, troubleshooting and README.
+- [ ] 14. Clean GitHub install, local launch and code review in progress. See the live checkpoint below.
 
-## Progress at 15:49 UTC
+## Progress at 15:58 UTC
 
-The live model used generated test pixels. Missing frames returned neutral guidance, tracking recovered and camera tracks stopped. The local speech scheduler passed 18 timer tests, and mocked speech matched the visible browser correction. Real-world speaker and webcam checks remain separate. The first full browser test covered three simulated squat reps with two in range, one adjustment, reload, deletion and exports. Mobile account and timed routine tests passed. The four-line change to the root requirements file remains outside the rebuild.
+A new clone at `8291bb0` installed using `.\setup.ps1 -BrowserTests`. Production build, dependency checks, lint, formatting, 321 Python tests and 44 Vitest tests passed. The native launcher reported a healthy UI and local model, 26 exercises and a complete three-rep demo with external requests blocked. Two reps were in range. The controlled camera test exposed a selector that could match both a setup panel and the coaching cue. A separate regression test confirmed that focus mode hid the live cue. The setup styles now have a dedicated class. Retesting both paths.
+
+The 120-second local Chrome measurement reached 26.99 FPS on a generated still with 3,240 replies and no expired results. The 90-second run reached 17.64 FPS. Actual webcam and speaker verification remains device-dependent. No private database or coursework was added. The original four-line root requirements change remains outside this branch.
 
 | Phase | Next step | ETC in minutes |
 |---|---|---:|
-| 0–7 | Fixed eight reproduced range and paired-limb regressions, 321 backend tests pass | 0 |
-| 8–9 | Record timings and review resource bounds | 5–10 |
-| 10–11 | Review final screenshots and tests | 5–10 |
-| 12 | Repeat clean launch after final changes | 4–8 |
-| 13 | Publish the walkthrough, screenshots and reference guides | 10–20 |
-| 14 | Verify source, local data, test results and remote commit | 6–10 |
+| 0–5 | Verified migration, rules and feedback in the automated environment | 0 |
+| 6–7 | Check focus mode and side selection after the style fix | 1–2 |
+| 8–9 | Document performance, scope and limitations | 2–4 |
+| 10–11 | Retest all Chromium flows and both themes | 3–5 |
+| 12 | Check the final build on GitHub Actions | 3–6 after final push |
+| 13 | Finish recruiter and operator guides | 5–8 |
+| 14 | Audit closure, review Git diff and confirm remote | 4–7 |
 
-Overall ETC is 25–40 minutes with overlapping work. Resume with release documentation and the final clean-clone checks. No deployment or merge is planned.
+Overall ETC is 13–20 minutes with overlapping verification. No deployment or merge is planned.
