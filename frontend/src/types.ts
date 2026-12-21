@@ -100,6 +100,7 @@ export type State = {
   set: number
   side: Side
   needed: number[]
+  axes: [number, number, number][]
   count: number
   correct: number
   seconds: number

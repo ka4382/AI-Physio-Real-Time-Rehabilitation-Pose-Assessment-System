@@ -46,6 +46,7 @@ export function Skeleton({
   accent = '#5cf4cf',
   affected = [],
   required = [],
+  axes = [],
   figure = false,
   compact = false,
 }: {
@@ -55,6 +56,7 @@ export function Skeleton({
   accent?: string
   affected?: number[]
   required?: number[]
+  axes?: [number, number, number][]
   figure?: boolean
   compact?: boolean
 }) {
@@ -63,6 +65,34 @@ export function Skeleton({
     return p ? [p[0] * width, p[1] * height] : null
   }
   const scale = Math.max(width, height) / 960
+  // Use native image coordinates. The same transform mirrors both video and SVG.
+  const arc = ([i, j, k]: [number, number, number]) => {
+    const a = xy(i),
+      b = xy(j),
+      c = xy(k)
+    if (!a || !b || !c) return null
+    const ux = a[0] - b[0],
+      uy = a[1] - b[1],
+      vx = c[0] - b[0],
+      vy = c[1] - b[1]
+    const u = Math.hypot(ux, uy),
+      v = Math.hypot(vx, vy)
+    const radius = Math.min(59 * scale, u * 0.39, v * 0.39)
+    if (radius < 22 * scale) return null
+    const start = [b[0] + (radius * ux) / u, b[1] + (radius * uy) / u]
+    const end = [b[0] + (radius * vx) / v, b[1] + (radius * vy) / v]
+    const turn = ux * vy - uy * vx > 0 ? 1 : 0
+    const d =
+      'M ' + start.join(' ') + ' A ' + radius + ' ' + radius + ' 0 0 ' + turn + ' ' + end.join(' ')
+    const color = affected.includes(j) ? accent : '#83e9ff'
+    return (
+      <g key={j} data-joint={j}>
+        <path d={d + ' L ' + b.join(' ') + ' Z'} fill={color} fillOpacity={0.12} />
+        <path d={d} fill="none" stroke="#001725" strokeWidth={6 * scale} />
+        <path d={d} fill="none" stroke={color} strokeWidth={3.5 * scale} strokeLinecap="round" />
+      </g>
+    )
+  }
   const line = (a: number, b: number, w: number, c: string, key: string) => {
     const u = xy(a),
       v = xy(b)
@@ -144,6 +174,7 @@ export function Skeleton({
           'edge' + i,
         ),
       )}
+      {axes.map(arc)}
       {points.map((p, i) => {
         if (!p || (i < 11 && i !== 7 && i !== 8 && !required.includes(i)) || (i > 16 && i < 23))
           return null

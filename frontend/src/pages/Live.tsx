@@ -394,6 +394,7 @@ function SessionView({ run }: { run: Run }) {
                   width={state.width}
                   height={state.height}
                   required={state.needed}
+                  axes={state.axes}
                   affected={event?.affected}
                   accent={color[severity]}
                 />
@@ -554,6 +555,7 @@ function SessionView({ run }: { run: Run }) {
               </div>
               <div className="phase">
                 <Activity />
+                {ex.rule.alternate && tracked && state ? state.side + ' · ' : ''}
                 {waiting ? 'Waiting' : rest ? 'Rest' : (event?.phase ?? 'Setup')}
               </div>
             </div>

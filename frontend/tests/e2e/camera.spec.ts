@@ -96,6 +96,8 @@ test('offline MediaPipe worker processes controlled pixels, loses tracking and r
   await expect(page.locator('.scene svg')).toHaveCount(0)
   await page.getByRole('button', { name: 'Show skeleton' }).click()
   await expect(page.locator('.scene svg')).toBeVisible()
+  await expect(page.locator('.scene [data-joint="26"]')).toBeVisible()
+  await expect(page.locator('.scene [data-joint="25"]')).toHaveCount(0)
   await start.click()
   await expect(page.getByTestId('cue')).toContainText('Keep your torso more upright.')
   await expect(page.getByTestId('count')).toHaveText('0')
