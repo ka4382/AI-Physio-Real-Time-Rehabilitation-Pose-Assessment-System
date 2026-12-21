@@ -49,6 +49,7 @@ frontend/public/vision/
 frontend/dist/
 *.tsbuildinfo
 test-results/
+frontend/test-results-*/
 playwright-report/
 coverage/
 
