@@ -62,7 +62,7 @@ export function History() {
       >
         <ModeTabs value={mode} onChange={change} />
       </Banner>
-      <div className="filters">
+      <div className="filters history-filters">
         <label className="search">
           <Search />
           <input

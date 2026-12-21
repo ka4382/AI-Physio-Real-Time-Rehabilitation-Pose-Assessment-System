@@ -780,6 +780,9 @@ th {
   }
 }
 @media (max-width: 580px) {
+  .history-filters > select {
+    flex-basis: 100%;
+  }
   .library-grid {
     grid-template-columns: 1fr;
   }
