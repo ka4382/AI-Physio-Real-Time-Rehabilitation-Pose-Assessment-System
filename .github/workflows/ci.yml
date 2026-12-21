@@ -58,5 +58,8 @@ jobs:
           docker compose config --quiet
           docker compose up --build --wait --wait-timeout 90
           curl --silent --show-error --fail http://127.0.0.1:8765/api/health | python -c 'import json,sys; d=json.load(sys.stdin); assert d == {"status":"ok","frontend":True,"model":True}'
+      - name: Report startup diagnostics on this empty runner
+        if: failure()
+        run: docker compose logs --no-color --tail 60 studio
       - if: always()
         run: docker compose down

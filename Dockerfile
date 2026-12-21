@@ -25,6 +25,7 @@ RUN python -m pip install --no-cache-dir -r backend/requirements.txt && python -
 COPY backend/__init__.py backend/
 COPY backend/app/ backend/app/
 COPY backend/migrations/ backend/migrations/
+COPY database/schema.sql database/schema.sql
 COPY app.py ./
 COPY --from=web /work/frontend/dist frontend/dist
 USER studio
