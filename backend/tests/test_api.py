@@ -98,6 +98,30 @@ def test_validation(client):
     assert client.get("/api/me", headers={"Host": "unknown.invalid"}).status_code == 400
 
 
+def test_failed_store_operations_redact_details_and_release_the_socket(client, monkeypatch, caplog):
+    item = sample()
+    path = "/api/runs/" + item["id"]
+    assert client.post("/api/runs", json=item).status_code == 201
+
+    def failed(*args):
+        raise RuntimeError("sensitive input " + USER["email"] + item["id"])
+
+    with monkeypatch.context() as patch:
+        patch.setattr(client.app.state.store, "load", failed)
+        response = client.get(path)
+        assert response.status_code == 500
+        assert "sensitive input" not in response.text
+        with client.websocket_connect(SOCKET + path + "/stream") as ws:
+            with pytest.raises(WebSocketDisconnect) as failure:
+                ws.receive_json()
+            assert failure.value.code == 1011
+    assert "request_failed" in caplog.text and "stream_failed" in caplog.text
+    assert "sensitive input" not in caplog.text and USER["email"] not in caplog.text
+    assert item["id"] not in caplog.text
+    with client.websocket_connect(SOCKET + path + "/stream") as fresh:
+        assert fresh.receive_json()["status"] == "setup"
+
+
 def test_full_socket_lifecycle_and_reports(client):
     item = sample()
     path = "/api/runs/" + item["id"]

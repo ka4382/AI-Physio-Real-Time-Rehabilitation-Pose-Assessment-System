@@ -1,6 +1,8 @@
 """Session leases and bounded, same-origin request/response transport."""
 
 import asyncio
+import json
+import logging
 import time
 from collections import deque
 from uuid import UUID
@@ -12,6 +14,8 @@ from starlette.concurrency import run_in_threadpool
 from .contracts import COMMAND
 from .session import Session
 from .store import Problem
+
+log = logging.getLogger("physio")
 
 
 def local_origin(scope):
@@ -106,6 +110,9 @@ class Leases:
             await ws.close(code=4000 + exc.status)
         except (WebSocketDisconnect, OSError):
             pass
+        except Exception as exc:
+            log.error(json.dumps({"event": "stream_failed", "type": type(exc).__name__}))
+            await ws.close(code=1011)
         finally:
             try:
                 if (
@@ -115,5 +122,7 @@ class Leases:
                     and session.status == "running"
                 ):
                     await run_in_threadpool(db.save, owner, session.run)
+            except Exception as exc:
+                log.error(json.dumps({"event": "checkpoint_failed", "type": type(exc).__name__}))
             finally:
                 self.connections.pop(key, None)

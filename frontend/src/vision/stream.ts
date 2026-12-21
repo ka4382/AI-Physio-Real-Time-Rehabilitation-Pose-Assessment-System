@@ -85,11 +85,13 @@ export class LiveConnection {
       this.fail(
         code === 4409
           ? 'This session is already open in another tab. Close it there to reconnect.'
-          : code === 4401
-            ? 'Your profile changed. Reload this page.'
-            : code === 4404
-              ? 'This session is unavailable for the active profile.'
-              : 'Connection lost. Reconnect to resume from the last saved set.',
+          : code === 1011
+            ? 'The local service interrupted the session. Reconnect to check your saved work.'
+            : code === 4401
+              ? 'Your profile changed. Reload this page.'
+              : code === 4404
+                ? 'This session is unavailable for the active profile.'
+                : 'Connection lost. Reconnect to resume from the last saved set.',
       )
     }
     document.addEventListener('visibilitychange', this.visibility)
