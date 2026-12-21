@@ -74,4 +74,39 @@ Separate arm_raise, bicep_curl and neck_stretch handlers were never exposed thro
 
 ## Implementation and verification register
 
-Initial inspection complete. All remediation checks pending implementation.
+The register applies to the active [studio runtime](ARCHITECTURE.md). Historical modules and coursework remain available for comparison and do not serve the application. The [test guide](TESTING.md) identifies reproducible commands and the boundaries of each suite.
+
+| Issue | Implementation status | Verification result |
+|---|---|---|
+| A01 | Fixed. Typed optional date and bounded profile fields. | API accepts null, rejects malformed input with 422. Browser signup without a date persisted guest favorites. |
+| A02 | Fixed. One completion supplies the event, counter, persisted result and summary. | Whole-cycle tests and the three-rep browser simulation agree on two in range and one recorded torso deviation. |
+| A03 | Fixed. Tracking loss invalidates assessment and clears stale drawing and speech. | Blank input into the real local model produced a neutral cue and no overlay. Restoring pixels recovered tracking. |
+| A04 | Fixed. Native image geometry, confidence and degenerate segment checks. | Angle, mirror, non-square frame, missing point and low-confidence tests pass. Coordinates remain a 2D projection. |
+| A05 | Replaced the shared threshold logic with typed strategies. | Both-side, noise, stationary, partial, hold and interruption replays pass. Eight regressions cover intermediate starts, opposite limbs and calibrated return. |
+| A06 | Fixed in the active runtime. Browser owns video and worker. The server leases each stream. | Late permission, worker failure, double-start, second tab, exit, disconnect and retry tests pass. Windows tab teardown retested without the previous socket traceback. |
+| A07 | Fixed. Opaque profile cookies, matching origin and owner-bound queries. | Cross-profile reads, mutations and stream access were denied in isolated tests. Separate camera and demo histories verified. |
+| A08 | Fixed for new records. Transactional version checks, set boundaries and copy migration. | Repeated create, stale save, reset and switch checks pass. Copy, snapshot and restart match original rows. Existing orphans stay unassigned. |
+| A09 | Fixed for local operation. Loopback defaults, restricted host and body limits, safe errors. | Invalid origin, host, stale profile, oversized request and injected store failure tests pass. Errors exclude the sample email and run ID. |
+| A10 | Replaced server speech threads with one cancellable local scheduler. | 18 timer tests and mocked browser playback pass. Output hardware and installed voices require a listening check. |
+| A11 | Replaced the server image loop with browser inference. | Real controlled pixels produce 33 points. Mirroring, side selection, blank frames and cleanup pass. Timing runs observed at most one pending frame. |
+| A12 | Fixed. Controller owns time, target, progress and confirmed changes. | Session replays, pause, reset, switch, rest, countdown and resume checks pass. |
+| A13 | Replaced string interpolation into HTML and automatic exercise suggestions. | Source review found typed React text and explicit plan selection. Component and browser navigation checks pass. |
+| A14 | Replaced network scripts, fonts and the incomplete external login flow. | Local account flow and demo complete with loopback traffic. Camera test reported no external HTTP requests. Initial installation requires network access. |
+| A15 | Rebuilt layouts, labeled inputs, keyboard and motion controls. | Two themes, seven sizes and 48 selected axe scans pass. A focus-mode class collision reproduced during final review is fixed and tested. Device and assistive technology checks remain. |
+| A16 | Reconciled 23 catalog entries and three older handlers into 26 explicit entries. | All 26 complete deterministic sessions. [Exercise matrix](EXERCISE_ENGINE.md) distinguishes scored reps, timed holds, unscored motion and guided timers. |
+| A17 | Added separate dependency locks, setup and start scripts, local assets and build verification. | Fresh Windows checkout installed and built. Linux workflow and container startup checks also ran on GitHub. |
+| A18 | Retired alternate handlers from active imports. | Invalid exercise requests return 422. Browser offers a recovery link for a missing ID. |
+| A19 | Isolated current settings and startup path. | Both native launchers use app.py. Production Docker copies the active runtime and baseline schema. No legacy model import in the active service. |
+| A20 | Instrumented the pipeline and weighted the score by assessed reps. | [Performance](PERFORMANCE.md) reports timing under two loads. Analytics tests cover unassessed, empty and mixed sessions. |
+| A21 | Added periodic and milestone checkpoints, interrupted-session history and explicit reconnect. | Forced socket close, resume and reload retained a single session with the correct previous count. Interrupted motion must restart. |
+| A22 | Replaced current technical claims and marked historical documents. | Compared measurements, catalog and commands to the running build. Earlier estimates are excluded from the current release. |
+| A23 | Preserved the license and excluded local evidence and data from published files. | Reviewed the tracked paths, ignored samples and the pre-existing requirements edit. Only selected generated-input screenshots are part of the release. |
+
+### Findings during implementation
+
+- A clean container build initially lacked the schema required by Alembic. Including the schema in the final image restored startup and health checks.
+- Testing just beyond the nominal angles exposed right-angle starts accepting deep bends, paired-limb checks missing part of the target window and calibrated movement finishing too far from baseline. The evaluator and regression sequences now cover these cases.
+- A browser assertion sometimes matched both the setup panel and live cue. A targeted visibility test exposed the same CSS collision in focus mode. The setup panel now has a separate class and the test checks both the required joint list and live message.
+- On Windows, a browser connection reset could trigger a Python 3.11 Proactor shutdown traceback after a successful request. The native launcher now uses the socket selector loop on Windows. All 11 Playwright workflows passed again without the traceback.
+
+Hardware and clinical validation remain outside the automated evidence. See [release report](FINAL_RELEASE_REPORT.md).
