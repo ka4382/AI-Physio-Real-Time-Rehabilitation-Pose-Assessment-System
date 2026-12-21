@@ -38,6 +38,8 @@ export class Camera {
   private ready = false
   private busy = false
   private previous = -1
+  private frameCallback?: number
+  private frameTime?: number
   private timeout?: ReturnType<typeof setTimeout>
   constructor(
     private readonly video: HTMLVideoElement,
@@ -68,6 +70,14 @@ export class Camera {
       this.video.srcObject = stream
       await this.video.play()
       if (this.disposed) return
+      if (this.video.requestVideoFrameCallback) {
+        const presented: VideoFrameRequestCallback = (_, meta) => {
+          if (this.disposed) return
+          this.frameTime = meta.mediaTime
+          this.frameCallback = this.video.requestVideoFrameCallback(presented)
+        }
+        this.frameCallback = this.video.requestVideoFrameCallback(presented)
+      }
       this.events.capture(performance.now() - begin)
       this.events.note('Loading the on-device pose model…')
       this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
@@ -102,17 +112,18 @@ export class Camera {
   }
   async sample() {
     const v = this.video
+    const frameTime = this.frameTime ?? v.currentTime
     if (
       !this.ready ||
       this.busy ||
       this.disposed ||
       v.readyState < 2 ||
-      v.currentTime === this.previous ||
+      frameTime === this.previous ||
       !v.videoWidth
     )
       return
     this.busy = true
-    this.previous = v.currentTime
+    this.previous = frameTime
     try {
       const image = await createImageBitmap(v)
       if (this.disposed || !this.worker) {
@@ -134,6 +145,7 @@ export class Camera {
   close() {
     if (this.disposed) return
     this.disposed = true
+    if (this.frameCallback !== undefined) this.video.cancelVideoFrameCallback(this.frameCallback)
     clearTimeout(this.timeout)
     release(this.stream)
     this.stream = null

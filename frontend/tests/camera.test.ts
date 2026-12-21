@@ -107,6 +107,24 @@ it('allows one in-flight detection and skips the same video time', async () => {
   await camera.sample()
   expect(createImageBitmap).toHaveBeenCalledTimes(2)
 })
+it('skips duplicate displayed frames and cancels the video callback', async () => {
+  const callbacks: VideoFrameRequestCallback[] = []
+  video.requestVideoFrameCallback = vi.fn((fn) => callbacks.push(fn))
+  video.cancelVideoFrameCallback = vi.fn()
+  await camera.open('')
+  worker.onmessage?.({ data: { kind: 'ready', init: 1 } })
+  callbacks[0](0, { mediaTime: 0.5 } as VideoFrameCallbackMetadata)
+  await camera.sample()
+  worker.onmessage?.({ data: { kind: 'result', points: [], width: 960, height: 720, latency: 16 } })
+  video.currentTime = 0.8
+  await camera.sample()
+  expect(createImageBitmap).toHaveBeenCalledOnce()
+  callbacks[1](1, { mediaTime: 0.8 } as VideoFrameCallbackMetadata)
+  await camera.sample()
+  expect(createImageBitmap).toHaveBeenCalledTimes(2)
+  camera.close()
+  expect(video.cancelVideoFrameCallback).toHaveBeenCalledWith(3)
+})
 it('closes a late bitmap instead of sending it to a retired worker', async () => {
   await camera.open('')
   worker.onmessage?.({ data: { kind: 'ready', init: 11 } })

@@ -234,7 +234,10 @@ function SessionView({ run }: { run: Run }) {
     }
     const connection = new LiveConnection(run.id, demo, speak, {
       state: (s) => {
-        station.current = s.status === 'running' ? s.event.expires : 0
+        station.current =
+          ['running', 'learning', 'countdown'].includes(s.status) || (s.status === 'setup' && s.ready)
+            ? s.event.expires
+            : 0
         setExpired(false)
         setState(s)
         if (demo) setNote('')

@@ -101,6 +101,9 @@ export class LiveConnection {
       this.speech.stop()
       if (['running', 'learning', 'countdown'].includes(this.latest?.status ?? ''))
         this.send({ kind: 'pause' })
+    } else {
+      // Background tabs do not run animation frames. Allow a fresh setup sample on return.
+      this.received = performance.now()
     }
   }
   private onState(state: State) {
@@ -132,6 +135,17 @@ export class LiveConnection {
     this.latest = state
     this.received = now
     this.events.state(state)
+    if (
+      !this.demo &&
+      !document.hidden &&
+      !this.waiting &&
+      !this.control &&
+      state.status !== 'paused' &&
+      state.status !== 'rest'
+    ) {
+      // Reuse the vacant inference slot immediately if the camera has a newer frame.
+      void this.camera?.sample()
+    }
   }
   private frame(frame: Frame) {
     if (
@@ -160,10 +174,12 @@ export class LiveConnection {
       this.fail('Tracking stopped. Check your camera or connection and reconnect.')
       return
     }
-    if (this.waiting || this.control || time - this.last < (status === 'rest' ? 180 : 31)) return
-    this.last = time
-    if (this.demo || status === 'rest') this.frame({ kind: 'frame' })
-    else void this.camera?.sample()
+    if (this.waiting || this.control) return
+    if (this.demo || status === 'rest') {
+      if (time - this.last < (status === 'rest' ? 180 : 31)) return
+      this.last = time
+      this.frame({ kind: 'frame' })
+    } else void this.camera?.sample()
   }
   send = (cmd: Command) => {
     if (this.closed || this.ws?.readyState !== WebSocket.OPEN) return
