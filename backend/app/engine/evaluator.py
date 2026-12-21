@@ -92,10 +92,10 @@ class Evaluator:
             self.stable_at = now
         return self.stable_at is not None and now - self.stable_at >= DWELL
 
-    def fault_for(self, reason, now):
+    def fault_for(self, reason, now, dwell=FAULT_DWELL):
         if reason != self.pending:
             self.pending, self.fault_at = reason, now
-        if reason and now - self.fault_at >= FAULT_DWELL:
+        if reason and now - self.fault_at >= dwell:
             if self.phase in ("Moving", "Target", "Returning") and self.fault is None:
                 self.fault = reason
             return reason
@@ -161,7 +161,7 @@ class Evaluator:
             completion=outcome,
         )
 
-    def _deviation(self, value, secondary, progress):
+    def _deviation(self, value, secondary, at_target):
         r = self.ex.rule
         if self.ex.kind == "motion":
             return None
@@ -174,7 +174,7 @@ class Evaluator:
             return "Keep your knees bent during the lift.", index(s, "knee")
         if r.secondary == "upper_arm" and secondary > 40:
             return "Keep your upper arm still.", index(s, "shoulder")
-        if progress >= 0.95:
+        if at_target:
             if r.secondary == "opposite_hip" and secondary < 140:
                 return "Reach with the opposite leg.", index(other(s), "hip")
             if r.secondary == "opposite_shoulder" and secondary < 140:
@@ -193,12 +193,23 @@ class Evaluator:
         start, end = self.learned if motion else (r.start, r.target)
         progress = (value - start) / (end - start)
         # Boundaries retain the historical bands, with disjoint zones and explicit dwell.
-        at_start = progress <= (0.18 if motion else min(0.2, 10 / abs(end - start)))
-        if self.ex.id == "bridge":
+        if motion:
+            at_start = abs(progress) <= 0.18
+        elif self.ex.id in ("bird_dog", "dead_bug", "sit_to_stand", "wall_slides"):
+            # These entries begin at an intermediate position, not an end of the range.
+            at_start = abs(value - start) <= 10
+        elif self.ex.id == "bridge":
             at_start = value < start
+        else:
+            at_start = progress <= min(0.2, 10 / abs(end - start))
         at_target = progress >= (0.82 if motion else 1 - min(0.2, 15 / abs(end - start)))
         shown = clamp(progress)
-        correction = self.fault_for(self._deviation(value, secondary, progress), now)
+        paired = r.secondary in ("opposite_hip", "opposite_shoulder", "both_arms")
+        # If the primary limb stays in the target zone just long enough for credit,
+        # the same observation window must classify a missing contralateral reach.
+        correction = self.fault_for(
+            self._deviation(value, secondary, at_target), now, DWELL if paired else FAULT_DWELL
+        )
         hint = (
             "Return to your starting position."
             if motion
