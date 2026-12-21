@@ -1,36 +1,32 @@
 # Implementation status
 
-Work started at `86acbcf`. Milestones are published to the working branch `codex/assessment-studio` only. Keep tests isolated from the existing database and exclude personal academic materials. The runtime uses separate locked dependencies.
+The local studio release candidate is on `codex/assessment-studio`, starting from `86acbcf`. The [release report](FINAL_RELEASE_REPORT.md) records the results and remaining limitations. The [audit register](AUDIT_REPORT.md) covers A01–A23. The [branch workflow](https://github.com/ka4382/AI-Physio-Real-Time-Rehabilitation-Pose-Assessment-System/actions/workflows/ci.yml?query=branch%3Acodex%2Fassessment-studio) reports results per commit.
 
-- [x] 0. Inventory, instructions, original working tree, SQLite read-only integrity and package checks.
-- [x] 1. Reproduce the old feedback path, record baseline and finish issue register.
-- [x] 2. FastAPI transport, validated contracts, owner-scoped store and Alembic copy migration. Read-only rehearsal compared every original row with backup and restart, including existing FK findings.
-- [x] 3–4. Geometry, side-aware exercise definitions, noise gating, timed holds, calibrated motion and deterministic landmark evaluation. Browser integration ran the real local model on controlled pixels.
-- [x] 5. Integrated feedback, device-local speech scheduler and shared overlay. Hardware verification remains separate.
-- [x] 6. Built the responsive application, settings and local accounts. Visual QA continues under phase 11.
-- [x] 7. Implemented demo, inspection, routines, analytics, reports and recovery. Browser workflow verification continues under phase 10.
-- [x] 8. Measured the controller, storage and the local browser pipeline. Chrome processed 1,589 frames in 90 seconds at 17.64 FPS on a controlled 960 × 720 stream with one worker. The 24–30 FPS processing target remains hardware dependent.
-- [x] 9. Verified profile isolation, cookie flow, bounded requests, storage error handling, resource cleanup and log redaction. The native launcher listens on loopback.
-- [x] 10. Backend, frontend and three end-to-end suites passed in GitHub Actions at `356b967`. Repeat after changes.
-- [x] 11. Reviewed both themes and all seven sizes. The rerun captured 168 viewport screenshots, checked document width and controls, and scanned 48 views with axe. No violations under the selected automated rules. Landscape fullscreen has a separate test.
-- [x] 12. Clean Windows setup succeeded. Bash setup and browser checks passed on Linux CI. The first Docker build omitted the SQL schema. The isolated container started and reported a healthy built app and model at `dc6235f`.
-- [ ] 13. Published seven screenshots, architecture, feedback, exercise rules, API and deployment guides. Remaining work is the testing, performance and demonstration material, troubleshooting and README.
-- [ ] 14. Clean GitHub install, local launch and code review in progress. See the live checkpoint below.
+## Delivery checklist
 
-## Progress at 15:58 UTC
-
-A new clone at `8291bb0` installed using `.\setup.ps1 -BrowserTests`. Production build, dependency checks, lint, formatting, 321 Python tests and 44 Vitest tests passed. The native launcher reported a healthy UI and local model, 26 exercises and a complete three-rep demo with external requests blocked. Two reps were in range. The controlled camera test exposed a selector that could match both a setup panel and the coaching cue. A separate regression test confirmed that focus mode hid the live cue. The setup styles now have a dedicated class. Retesting both paths.
-
-The 120-second local Chrome measurement reached 26.99 FPS on a generated still with 3,240 replies and no expired results. The 90-second run reached 17.64 FPS. Actual webcam and speaker verification remains device-dependent. No private database or coursework was added. The original four-line root requirements change remains outside this branch.
-
-| Phase | Next step | ETC in minutes |
+| Phase | Completed work | Local ETC |
 |---|---|---:|
-| 0–5 | Verified migration, rules and feedback in the automated environment | 0 |
-| 6–7 | Check focus mode and side selection after the style fix | 1–2 |
-| 8–9 | Document performance, scope and limitations | 2–4 |
-| 10–11 | Retest all Chromium flows and both themes | 3–5 |
-| 12 | Check the final build on GitHub Actions | 3–6 after final push |
-| 13 | Finish recruiter and operator guides | 5–8 |
-| 14 | Audit closure, review Git diff and confirm remote | 4–7 |
+| 0 | Original working tree, tracked source, local evidence and database inventory. Preserved the four-line change in the historical requirements file. | 0 min |
+| 1 | Reproduced startup, registration, tracking, feedback, timing and logging issues. Audited all original exercise entries. | 0 min |
+| 2 | FastAPI service, WebSocket leases, owner isolation, validated contracts, Alembic copy migration and backup rehearsal. | 0 min |
+| 3 | Local MediaPipe browser worker, correct image proportions, side selection, confidence checks, filters, loss recovery and cleanup. | 0 min |
+| 4 | All 26 exercises have deterministic controller and rule coverage. Explicit limits separate 12 scored repetitions, 3 holds, 8 calibrated signals and 3 guided timers. | 0 min |
+| 5 | Unified event, local-only speech scheduler, affected joints, angle arcs, neutral tracking loss and cancellation. 18 speech tests and mocked browser playback passed. | 0 min |
+| 6 | Responsive studio screens, local profiles, settings, both themes, keyboard and focus controls. Fixed a hidden coaching cue in focus mode. | 0 min |
+| 7 | Demo, inspector, saved routines, recovery, activity reporting and PDF, CSV and JSON exports. Setup-only records stay out of activity totals. | 0 min |
+| 8 | Measured the old loop, controller, SQLite, smoothing and browser path. Generated-input Chrome tests reached 17.64 FPS and 26.99 FPS. | 0 min |
+| 9 | Restricted localhost service, scoped tokens, origin and input limits, storage conflict handling, redacted errors and clean Windows socket shutdown. | 0 min |
+| 10 | 321 pytest, 46 Vitest and 13 Chromium end-to-end tests passed. Production build, TypeScript, ESLint and Ruff passed. | 0 min |
+| 11 | 168 captures, 12 screens, seven sizes, two themes and 48 axe scans passed. Inspected the PDF and the exercise illustrations, including 69 selectable stages. | 0 min |
+| 12 | Clean Windows install from GitHub, native launch and offline demo. Linux verification and Docker Compose health checks exercised in GitHub Actions. | 0 min |
+| 13 | Replaced README, attached seven real application captures and published all engineering guides, changelog and interview demonstration. | 0 min |
+| 14 | Rechecked original database integrity, Git scope, catalog, local links and release evidence. Added regression coverage for reload after a frontend upgrade. | 0 min |
 
-Overall ETC is 13–20 minutes with overlapping verification. No deployment or merge is planned.
+Overall local implementation ETC is **0 minutes**. Each push starts a separate GitHub check. See the linked workflow for the exact revision and outcome. The branch has no public deployment or merge.
+
+## Verification boundaries
+
+- The original SQLite file was opened read-only. Rehearsal compared source, backup, migrated copy and restart row by row. Its hash and existing foreign-key findings were unchanged. No orphan was assigned an invented owner.
+- Chromium supplied generated pixels to the real model and used a local speech stub for playback checks. Simulations and camera records are separate. Automated results do not establish clinical validity, full accessibility conformance or guaranteed throughput.
+- Physical webcam and speaker checks, mobile hardware, screen readers and macOS require the [device checklist](TESTING.md). Their duration depends on the devices available. For a demonstration now, use the [camera-free walkthrough](DEMO_SCRIPT.md).
+- To resume, inspect the current diff and latest workflow first. Use the isolated test environment and preserve any local coursework, legacy data and user edits.
