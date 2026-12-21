@@ -2,6 +2,22 @@ import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+
+test('an unavailable page bundle can reload the same saved run after an update', async ({ page }) => {
+  await page.route('**/assets/Live-*.js', (route) => route.fulfill({ status: 404 }))
+  await page.goto('/')
+  await button(page, 'Try demo').first().click()
+  await expect(page.getByRole('alert')).toContainText('Couldn’t open this page')
+  const live = page.url()
+  expect(live).toContain('/live/')
+  await page.unroute('**/assets/Live-*.js')
+  await button(page, 'Reload page').click()
+  await expect(button(page, 'Start set')).toBeEnabled()
+  await expect(page).toHaveURL(live)
+  await page.getByText('Save & exit').click()
+  await expect(page.locator('.run-row')).toHaveCount(1)
+})
+
 test('ending during setup preserves history without crediting an active day', async ({ page }) => {
   await page.goto('/')
   await button(page, 'Try demo').first().click()
