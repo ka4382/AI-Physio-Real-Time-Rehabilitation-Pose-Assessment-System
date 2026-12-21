@@ -113,7 +113,7 @@ class Session:
             self.status = "countdown"
             self.deadline = now + 3
             self.cue = Decision("Countdown", "Get ready.")
-        elif isinstance(cmd, Switch) and len(w.steps) < 12:
+        elif isinstance(cmd, Switch) and w.current.step < 11:
             # A switch preserves every finished set and any credited work in the current one.
             # It replaces the remaining plan after the user's confirmation.
             old = w.current

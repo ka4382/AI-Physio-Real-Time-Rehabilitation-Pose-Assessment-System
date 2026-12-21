@@ -75,6 +75,17 @@ def test_pause_and_switch_and_reset():
     assert len(s.run.logs) == 2 and s.run.summary()["reps"] == 1
 
 
+def test_switch_replaces_unused_steps_even_for_a_full_twelve_step_plan():
+    s = create()
+    s.run.steps.extend([Step(exercise="squat", target=3) for _ in range(11)])
+    result = send(s, 0, "switch", step={"exercise": "plank", "target": 10})
+    assert result["stepCount"] == 2 and result["step"]["exercise"] == "plank"
+    for i in range(2, 12):
+        send(s, i, "switch", step={"exercise": "squat", "target": 2})
+    last = send(s, 12, "switch", step={"exercise": "plank", "target": 10})
+    assert last["stepCount"] == 12 and last["step"]["exercise"] == "squat"
+
+
 def test_confirmation_required_after_loss_and_between_sets():
     s = create(sets=2, target=1)
     assert send(s, 0, "start")["status"] == "setup"
