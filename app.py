@@ -1,5 +1,7 @@
 """Native single-process launcher. Raw video never enters Python."""
 
+import sys
+
 import uvicorn
 
 from backend.app.api import create_app
@@ -15,6 +17,9 @@ if __name__ == "__main__":
         create_app(settings),
         host=settings.host,
         port=settings.port,
+        # Windows Proactor can raise WinError 10054 on a normal browser tab close.
+        # The socket-only local server fits within the Windows selector limit.
+        loop="asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto",
         access_log=False,
         # Uvicorn also emits the WebSocket URL (including its run ID) at INFO level.
         log_level="warning",
