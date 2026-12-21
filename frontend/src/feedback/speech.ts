@@ -20,6 +20,7 @@ export class SpeechCoach {
   private utterance?: SpeechSynthesisUtterance
   private pending?: Cue
   private lastSpoken = -Infinity
+  private lastPriority = 0
   private lastKey = ''
   private generation = 0
   private context = ''
@@ -78,6 +79,7 @@ export class SpeechCoach {
     this.seq = -1
     this.lastKey = ''
     this.lastSpoken = -Infinity
+    this.lastPriority = 0
     this.emit(this.ready())
   }
   test() {
@@ -126,7 +128,12 @@ export class SpeechCoach {
     const cue = { message: event.message, priority, expires: event.expires }
     const gap =
       priority === 1 ? Math.max(this.settings.cooldown * 1000, 12000) : this.settings.cooldown * 1000
-    const wait = Math.max(priority === 3 ? 450 : 0, gap - (Date.now() - this.lastSpoken))
+    // A celebration or test tone must never suppress the next corrective cue.
+    const supersedes = priority > this.lastPriority && priority >= 3
+    const wait = Math.max(
+      priority === 3 ? 450 : 0,
+      supersedes ? 0 : gap - (Date.now() - this.lastSpoken),
+    )
     if (priority === 1 && (wait > 0 || this.current)) return
     if (wait > 0 || this.current) {
       this.pending = cue
@@ -175,6 +182,7 @@ export class SpeechCoach {
       this.utterance = u
       this.current = cue
       this.lastSpoken = Date.now()
+      this.lastPriority = cue.priority
       this.lastKey = cue.priority + '|' + cue.message
       this.watchdog = setTimeout(() => {
         if (token === this.generation) {
