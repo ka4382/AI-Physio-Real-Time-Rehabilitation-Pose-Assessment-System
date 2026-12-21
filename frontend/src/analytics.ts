@@ -39,16 +39,21 @@ export function groupRuns(runs: Run[], period: 'day' | 'week' | 'month') {
       }
     })
 }
+// Closing setup or switching before a set starts creates a history record only.
+export const hasActivity = (item: Totals) => item.seconds > 0 || item.reps > 0 || item.hold > 0
+
 export function exerciseOnly(runs: Run[], id: string) {
-  if (!id) return runs
   return runs.flatMap((w) => {
-    const parts = w.parts.filter((p) => p.exercise === id)
-    return parts.length ? [{ ...w, parts, ...sum(parts) }] : []
+    const parts = w.parts.filter((p) => (!id || p.exercise === id) && hasActivity(p))
+    if (!parts.length) return []
+    return [id ? { ...w, parts, ...sum(parts) } : { ...w, parts }]
   })
 }
 export function comparable(a: Run, b: Run) {
   if (
     a.mode !== b.mode ||
+    !hasActivity(a) ||
+    !hasActivity(b) ||
     a.id === b.id ||
     !a.ended ||
     !b.ended ||

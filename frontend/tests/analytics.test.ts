@@ -94,6 +94,16 @@ describe('analytics', () => {
     expect(exerciseOnly(runs, '')).toEqual(runs)
     expect(runs[0].parts).toHaveLength(3)
   })
+  it('excludes a setup-only session or unused step without dropping real work', () => {
+    const setup = { ...squat, reps: 0, correct: 0, seconds: 0, done: false, issues: {} }
+    const empty = session('setup', '2026-01-01', [setup])
+    const mixed = session('mixed', '2026-01-02', [setup, plank])
+    expect(exerciseOnly([empty, mixed], '')).toHaveLength(1)
+    expect(exerciseOnly([mixed], 'squat')).toEqual([])
+    expect(exerciseOnly([mixed], 'plank')[0].hold).toBe(2)
+    expect(mixed.parts).toHaveLength(2)
+    expect(comparable(session('active', '2026-01-03', [squat]), empty)).toBe(false)
+  })
   it('compares only earlier finished sessions with matching source, side and targets', () => {
     const [newer, older] = runs
     expect(comparable(newer, older)).toBe(true)
