@@ -1,0 +1,111 @@
+from uuid import uuid4
+
+import pytest
+
+from backend.app.contracts import COMMAND, Step, Workout
+from backend.app.engine.catalog import CATALOG
+from backend.app.session import Session, utcstamp
+
+
+def create(ex="squat", target=3, sets=1):
+    return Session(
+        Workout(
+            id=uuid4(),
+            title="Test",
+            mode="demo",
+            created=utcstamp(),
+            steps=[Step(exercise=ex, target=target, sets=sets, rest=2)],
+        )
+    )
+
+
+def send(session, t, kind="frame", **extra):
+    return session.handle(
+        COMMAND.validate_python({"seq": session.last_seq + 1, "kind": kind, **extra}), t
+    )
+
+
+def ready(s, start=0.0):
+    for n in range(13):
+        state = send(s, start + n * 0.05)
+    assert state["ready"]
+    return send(s, start + 0.65, "start")
+
+
+@pytest.mark.parametrize("name", list(CATALOG))
+def test_full_session_all_entries(name):
+    ex = CATALOG[name]
+    s = create(name, 2)
+    assert ready(s)["status"] == "countdown"
+    messages = []
+    for n in range(14, 400):
+        snap = send(s, n * 0.05)
+        messages.append(snap["event"])
+        if snap["status"] == "finished":
+            break
+    assert snap["status"] == "finished"
+    assert len({msg["id"] for msg in messages}) == len(messages)
+    saved = s.run.summary(True)
+    assert [m["completion"] for m in messages if m["completion"]] == saved["parts"][0]["events"]
+    if ex.timed:
+        assert saved["hold"] == 2 and saved["reps"] == 0
+    else:
+        assert saved["reps"] == 2
+        if ex.kind == "motion":
+            assert saved["unassessed"] == 2
+        else:
+            assert saved["correct"] == 1
+
+
+def test_pause_and_switch_and_reset():
+    s = create()
+    ready(s)
+    for n in range(14, 165):
+        snap = send(s, n * 0.05)
+    assert snap["count"] == 1
+    total = snap["seconds"]
+    for i in range(3):
+        assert send(s, 9 + i, "pause")["status"] == "paused"
+    assert send(s, 80)["seconds"] == total
+    assert send(s, 81, "resume")["status"] == "setup"
+    assert send(s, 82, "switch", step={"exercise": "plank", "target": 5})["count"] == 0
+    assert s.run.summary()["reps"] == 1
+    assert send(s, 83, "reset")["event"]["exercise"] == "plank"
+    assert send(s, 84, "end")["status"] == "finished"
+    assert len(s.run.logs) == 2 and s.run.summary()["reps"] == 1
+
+
+def test_confirmation_required_after_loss_and_between_sets():
+    s = create(sets=2, target=1)
+    assert send(s, 0, "start")["status"] == "setup"
+    ready(s)
+    send(s, 0.8, "scenario", scenario="lost")
+    assert send(s, 0.85)["status"] == "setup"
+    send(s, 0.9, "scenario", scenario="good")
+    ready(s, 1.0)
+    for i in range(34, 200):
+        snap = send(s, i / 20)
+        if snap["status"] == "rest":
+            break
+    assert snap["set"] == 2 and snap["remaining"] == 2
+    assert send(s, 10, "skip")["status"] == "setup"
+    assert s.run.summary()["reps"] == 1
+
+
+def test_stale_control_cannot_overwrite_session():
+    s = create()
+    ready(s)
+    assert s.handle(COMMAND.validate_python({"kind": "end", "seq": 1}), 1) is None
+    assert not s.run.ended
+
+
+def test_a_single_lost_sample_cancels_remaining_good_cue():
+    s = create()
+    ready(s)
+    for n in range(14, 159):
+        send(s, n / 20)
+    send(s, 8, "scenario", scenario="lost")
+    snap = send(s, 8.05)
+    assert snap["event"]["severity"] == "neutral"
+    assert snap["event"]["posture"] == "unavailable" and not snap["points"]
+    assert snap["count"] == 1

@@ -1,0 +1,13 @@
+-r requirements.txt
+certifi==2026.11.20
+httpcore2==2.18.1
+httpx2==2.18.1
+truststore==0.10.5
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+psutil==7.2.2
+Pygments==2.21.0
+pypdf==6.21.4
+pytest==9.2.0
+ruff==0.17.8

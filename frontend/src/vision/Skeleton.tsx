@@ -1,0 +1,176 @@
+import type { Pose } from '../types'
+
+const segments = [
+  [11, 12],
+  [11, 23],
+  [12, 24],
+  [23, 24],
+  [11, 13],
+  [13, 15],
+  [12, 14],
+  [14, 16],
+  [23, 25],
+  [25, 27],
+  [24, 26],
+  [26, 28],
+  [27, 29],
+  [27, 31],
+  [28, 30],
+  [28, 32],
+  [29, 31],
+  [30, 32],
+]
+export function joint(i: number) {
+  const name: Record<number, string> = {
+    7: 'ear',
+    11: 'shoulder',
+    13: 'elbow',
+    15: 'wrist',
+    23: 'hip',
+    25: 'knee',
+    27: 'ankle',
+    29: 'heel',
+    31: 'toe',
+  }
+  return name[i % 2 ? i : i - 1]
+    ? (i % 2 ? 'Left ' : 'Right ') + name[i % 2 ? i : i - 1]
+    : i === 0
+      ? 'Nose'
+      : 'Point ' + i
+}
+
+export function Skeleton({
+  points,
+  width = 960,
+  height = 720,
+  accent = '#5cf4cf',
+  affected = [],
+  required = [],
+  figure = false,
+  compact = false,
+}: {
+  points: Pose
+  width?: number
+  height?: number
+  accent?: string
+  affected?: number[]
+  required?: number[]
+  figure?: boolean
+  compact?: boolean
+}) {
+  const xy = (i: number) => {
+    const p = points[i]
+    return p ? [p[0] * width, p[1] * height] : null
+  }
+  const scale = Math.max(width, height) / 960
+  const line = (a: number, b: number, w: number, c: string, key: string) => {
+    const u = xy(a),
+      v = xy(b)
+    return u && v ? (
+      <line
+        key={key}
+        x1={u[0]}
+        y1={u[1]}
+        x2={v[0]}
+        y2={v[1]}
+        strokeWidth={w * scale}
+        stroke={c}
+        strokeLinecap="round"
+      />
+    ) : null
+  }
+  const shoulders = [xy(11), xy(12)],
+    hips = [xy(23), xy(24)],
+    ears = [xy(7), xy(8)]
+  const middle = (p: (number[] | null)[]) =>
+    p[0] && p[1] ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : null
+  const head = middle(ears),
+    chest = middle(shoulders),
+    waist = middle(hips)
+  const poly = [...shoulders, ...hips.reverse()].map((p) => p?.join(',')).join(' ')
+  const limbs = segments.slice(4)
+  const outline = compact ? 10 : 5
+  return (
+    <svg
+      className="skeleton"
+      viewBox={'0 0 ' + width + ' ' + height}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      {figure && head && chest && waist && (
+        <g>
+          {limbs.map(([a, b], i) =>
+            line(a, b, b > 28 ? 23 : b > 22 ? 51 : 39, a % 2 ? '#456c88' : '#34566f', 'body' + i),
+          )}
+          <line
+            x1={head[0]}
+            y1={head[1]}
+            x2={chest[0]}
+            y2={chest[1]}
+            stroke="#568096"
+            strokeWidth="35"
+          />
+          <polygon
+            points={poly}
+            stroke="#416580"
+            strokeLinejoin="round"
+            strokeWidth="64"
+            fill="#416580"
+          />
+          <line
+            x1={chest[0]}
+            y1={chest[1]}
+            x2={waist[0]}
+            y2={waist[1]}
+            stroke="#416580"
+            strokeWidth="74"
+            strokeLinecap="round"
+          />
+          <circle cx={head[0]} cy={head[1]} r="46" fill="#7496ab" stroke="#b8d1db" strokeWidth="3" />
+          {line(7, 8, 5, '#d6ecf6', 'ears')}
+        </g>
+      )}
+      {segments.map(([a, b], i) => line(a, b, outline + 4, '#001b2e88', 'shade' + i))}
+      {segments.map(([a, b], i) =>
+        line(
+          a,
+          b,
+          outline,
+          affected.some((id) => id === a || id === b)
+            ? accent
+            : required.includes(a) && required.includes(b)
+              ? '#60f3d2'
+              : '#d3edfa',
+          'edge' + i,
+        ),
+      )}
+      {points.map((p, i) => {
+        if (!p || (i < 11 && i !== 7 && i !== 8 && !required.includes(i)) || (i > 16 && i < 23))
+          return null
+        const x = p[0] * width,
+          y = p[1] * height
+        const flag = affected.includes(i),
+          active = required.includes(i)
+        const color = flag ? accent : active ? '#47e8c3' : '#eefaff'
+        const r = (compact ? 12 : flag ? 12 : active ? 9 : 6) * scale
+        return (
+          <g key={i}>
+            {(flag || active) && (
+              <circle
+                cx={x}
+                cy={y}
+                r={r * 2.15}
+                stroke={color}
+                fill={color}
+                strokeWidth={scale * 1.7}
+                fillOpacity={0.15}
+                strokeOpacity={0.6}
+              />
+            )}
+            <circle cx={x} cy={y} r={r} fill={color} stroke="#0a2735" strokeWidth={scale * 2.6} />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
