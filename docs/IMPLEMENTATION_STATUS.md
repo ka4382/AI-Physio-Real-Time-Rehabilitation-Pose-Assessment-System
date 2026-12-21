@@ -4,7 +4,7 @@ Work is local on `codex/assessment-studio`, starting at `86acbcf`. Do not push, 
 
 - [x] 0. Inventory, instructions, original working tree, SQLite read-only integrity and package checks.
 - [x] 1. Reproduce the old feedback path, record baseline and finish issue register.
-- [ ] 2. Isolate runtime, API contracts and transactional storage. Test backup and migration.
+- [x] 2. FastAPI transport, validated contracts, owner-scoped store and Alembic copy migration. Read-only rehearsal compared every original row with backup and restart, including existing FK findings.
 - [x] 3–4. Geometry, side-aware exercise definitions, noise gating, timed holds, calibrated motion and deterministic landmark evaluation. Initial suite passed 272 tests. Device setup and live browser integration remain.
 - [ ] 5. Unified feedback, on-device speech and synchronized overlays.
 - [ ] 6. Responsive application, settings and local accounts.
@@ -14,4 +14,6 @@ Work is local on `codex/assessment-studio`, starting at `86acbcf`. Do not push, 
 - [ ] 12. Clean setup, startup, CI and distribution.
 - [ ] 13–14. Documentation, recruiter walkthrough, diff and release verification.
 
-Next action is the owner-scoped session controller and transactional persistence, then the browser client. Hardware verification is separate. No clinical claims.
+Checkpoint after transfer to FastAPI — 309 tests pass including the 26-entry controller matrix, API, isolation, reports and legacy-account fixtures. The auto-demo now keeps mobility cycles complete by default. Partial cycles remain selectable. Empty deletion requests fail validation. Socket integration tests use the actual loopback origin.
+
+Next action is to exercise browser camera, speech, overlay and recovery against this server with an isolated PHYSIO_DB.

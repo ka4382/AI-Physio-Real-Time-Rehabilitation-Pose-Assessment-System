@@ -239,7 +239,11 @@ def simulate(ex: Exercise, side: Side, elapsed: float, scenario: str) -> Pose:
     amount = cycle(elapsed)
     if scenario == "partial":
         amount *= 0.35
-    fault = scenario == "fault" or (scenario == "auto" and int(elapsed / PERIOD) % 3 == 1)
+    # Only angle-scored cycles can finish with an incorrect result. A partial
+    # calibrated motion is intentionally a non-event, selectable separately.
+    fault = scenario == "fault" or (
+        scenario == "auto" and ex.kind == "rep" and int(elapsed / PERIOD) % 3 == 1
+    )
     # Give timed practice an interruption once, then allow continuous completion.
     if ex.timed and scenario == "auto":
         fault = 1.4 <= elapsed < 2.8
