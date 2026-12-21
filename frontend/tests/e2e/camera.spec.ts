@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { controlledCamera } from '../media'
 
 async function setup(page: Page) {
   await page.goto('/exercise/squat')
@@ -50,35 +51,7 @@ test('offline MediaPipe worker processes controlled pixels, loses tracking and r
       if (cmd.kind === 'frame') frames.push(cmd.points?.length)
     }),
   )
-  await page.addInitScript(() => {
-    localStorage.setItem('physio-options', JSON.stringify({ muted: true }))
-    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-      value: async () => {
-        const img = new Image()
-        img.src = '/sample-squat.png'
-        await img.decode()
-        const canvas = document.createElement('canvas')
-        canvas.width = 960
-        canvas.height = 720
-        const ctx = canvas.getContext('2d')!
-        const draw = () => {
-          ctx.fillStyle = '#232323'
-          ctx.fillRect(0, 0, 960, 720)
-          if (!document.body.dataset.blank) ctx.drawImage(img, 0, 0, 960, 720)
-        }
-        draw()
-        const stream = canvas.captureStream(30)
-        const timer = setInterval(() => {
-          if (stream.active) draw()
-          else {
-            clearInterval(timer)
-            document.body.dataset.released = 'yes'
-          }
-        }, 33)
-        return stream
-      },
-    })
-  })
+  await controlledCamera(page)
   await setup(page)
   const start = page.getByRole('button', { name: 'Start set' })
   await expect(start).toBeEnabled({ timeout: 25000 })
