@@ -534,7 +534,17 @@ progress::-webkit-progress-value {
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .live-page.full .live-head {
+    height: 48px;
+    min-height: 48px;
+    padding: 0 10px;
+    flex-wrap: nowrap;
+  }
+  .live-page.full .live-head .brand,
+  .live-page.full .live-title .tag {
     display: none;
+  }
+  .live-page.full .live-title h1 {
+    font-size: 1rem;
   }
   .live-page.full .live-body {
     display: grid;
@@ -543,11 +553,11 @@ progress::-webkit-progress-value {
     padding: 6px;
   }
   .live-page.full .viewfinder {
-    height: calc(100dvh - 94px);
+    height: calc(100dvh - 142px);
     min-height: 0;
   }
   .live-page.full .coach {
-    max-height: calc(100dvh - 15px);
+    max-height: calc(100dvh - 63px);
     display: flex;
     overflow: auto;
   }
