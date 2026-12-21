@@ -84,6 +84,13 @@ def measurements(ex: Exercise, side: Side) -> list[tuple[Side, str]]:
     return pairs
 
 
+def angle_axes(ex: Exercise, side: Side) -> list[tuple[int, ...]]:
+    """Expose exactly the projected limb segments used for assessed angles."""
+    if ex.kind in ("motion", "guided"):
+        return []
+    return [tuple(index(s, joint) for joint in TRIPLES[key]) for s, key in measurements(ex, side)]
+
+
 def required(ex: Exercise, side: Side) -> set[int]:
     if ex.kind == "motion":
         m = ex.rule.metric

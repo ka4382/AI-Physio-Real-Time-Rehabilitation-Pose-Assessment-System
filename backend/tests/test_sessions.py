@@ -44,6 +44,8 @@ def test_full_session_all_entries(name):
         if snap["status"] == "finished":
             break
     assert snap["status"] == "finished"
+    assert snap["event"]["severity"] == "neutral" and snap["axes"] == []
+    assert snap["event"]["posture"] == "unavailable"
     assert len({msg["id"] for msg in messages}) == len(messages)
     saved = s.run.summary(True)
     assert [m["completion"] for m in messages if m["completion"]] == saved["parts"][0]["events"]
@@ -55,6 +57,20 @@ def test_full_session_all_entries(name):
             assert saved["unassessed"] == 2
         else:
             assert saved["correct"] == 1
+
+
+def test_feedback_geometry_uses_the_measured_side_until_the_next_alternating_frame():
+    s = create("bird_dog")
+    ready(s)
+    for n in range(14, 200):
+        state = send(s, n * 0.05)
+        if state["event"]["completion"]:
+            break
+    assert state["event"]["completion"]["side"] == state["side"] == "left"
+    assert state["axes"] == [(13, 11, 23), (12, 24, 26)]
+    following = send(s, (n + 1) * 0.05)
+    assert following["side"] == "right"
+    assert following["axes"] == [(14, 12, 24), (11, 23, 25)]
 
 
 def test_side_change_in_setup_requires_fresh_tracking_and_never_relabels_work():

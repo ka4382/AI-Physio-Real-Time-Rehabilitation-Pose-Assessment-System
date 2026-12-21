@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from .contracts import Action, Frame, Rep, ScenarioChange, SetLog, SideChange, Switch, Workout
 from .engine.demo import HEIGHT, WIDTH, cycle, pose, simulate
 from .engine.evaluator import Calibration, Decision, Evaluator
-from .engine.geometry import GAP, Filter, Reading, required
+from .engine.geometry import GAP, Filter, Reading, angle_axes, required
 
 
 def utcstamp():
@@ -281,8 +281,12 @@ class Session:
             else 0
         )
         terminal = d.completion is not None
+        side = d.completion.side if terminal and r.valid else self.evaluator.side
         # Step completion is an event, not a persistent command acknowledgement.
         if terminal:
+            if not r.valid:
+                # Keep the final outcome, but current cues belong to the new (untracked) state.
+                d = Decision(self.status.title(), r.note, "neutral", completion=d.completion)
             self.cue = (
                 replace(d, completion=None)
                 if self.status == "running"
@@ -316,8 +320,9 @@ class Session:
             "index": log.step,
             "stepCount": len(w.steps),
             "set": log.number,
-            "side": self.evaluator.side,
-            "needed": sorted(required(w.exercise, self.evaluator.side)),
+            "side": side,
+            "needed": sorted(required(w.exercise, side)),
+            "axes": angle_axes(w.exercise, side) if r.valid else [],
             "count": len(log.events),
             "correct": sum(e.correct is True for e in log.events),
             "seconds": w.seconds,
