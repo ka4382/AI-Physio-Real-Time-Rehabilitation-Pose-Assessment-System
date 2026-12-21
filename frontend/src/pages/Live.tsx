@@ -596,7 +596,7 @@ function SessionView({ run }: { run: Run }) {
             )}
           </section>
           {(setup || learning || paused || rest) && (
-            <section className="panel guidance">
+            <section className="panel setup-guide">
               <h2>{demo ? 'Practice setup' : 'Camera setup'}</h2>
               <p>{ex.camera}</p>
               {!demo && state?.canChangeSide && (

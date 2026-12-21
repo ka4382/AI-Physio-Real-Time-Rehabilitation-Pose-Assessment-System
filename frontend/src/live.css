@@ -289,24 +289,24 @@ progress::-webkit-progress-value {
   font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
 }
-.guidance,
+.setup-guide,
 .tools,
 .inspector {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.guidance p,
+.setup-guide p,
 .inspector p {
   font-size: 0.89rem;
   line-height: 1.5;
 }
-.guidance h2,
+.setup-guide h2,
 .inspector h2 {
   font-size: 1.03rem;
 }
 .tools .text-btn,
-.guidance .text-btn {
+.setup-guide .text-btn {
   min-height: 38px;
   font-size: 0.86rem;
 }
@@ -328,7 +328,7 @@ progress::-webkit-progress-value {
   float: right;
 }
 .focus .tools,
-.focus .guidance,
+.focus .setup-guide,
 .focus .inspector {
   display: none;
 }
