@@ -822,6 +822,10 @@ th {
   }
 }
 @media (max-width: 390px) {
+  .filters > select {
+    font-size: 0.89rem;
+    padding-inline: 9px;
+  }
   .hero-copy .actions > * {
     font-size: 0.85rem;
     padding-inline: 12px;

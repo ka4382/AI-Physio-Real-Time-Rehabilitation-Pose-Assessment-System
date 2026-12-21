@@ -25,18 +25,8 @@ function Preview() {
     [749, 934],
   ]
   return (
-    <button
-      className="hero-preview"
-      disabled={busy}
-      onClick={demo}
-      aria-label="Open interactive squat demo"
-    >
-      <img
-        src="/sample-squat.png"
-        alt="Illustrated side view of a squat in a training studio"
-        width="1448"
-        height="1086"
-      />
+    <button className="hero-preview" disabled={busy} onClick={demo}>
+      <img src="/sample-squat.png" alt="" width="1448" height="1086" />
       <svg className="skeleton" viewBox="0 0 1448 1086" aria-hidden="true">
         <g fill="none" stroke="#5afddd" strokeWidth="6" strokeLinecap="round">
           <path d="M1108 289 887 310 638 300 544 605 738 613 646 874 749 934" />

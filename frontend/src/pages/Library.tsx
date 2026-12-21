@@ -67,7 +67,7 @@ export function Library() {
             value={get(k)}
             onChange={(e) => change(k, e.target.value)}
           >
-            <option value="">{k === 'region' ? 'All body regions' : 'All difficulties'}</option>
+            <option value="">{k === 'region' ? 'All regions' : 'All levels'}</option>
             {choices(k).map((v) => (
               <option key={v}>{v}</option>
             ))}
