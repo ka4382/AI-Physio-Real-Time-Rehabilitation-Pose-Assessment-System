@@ -594,6 +594,22 @@ function SessionView({ run }: { run: Run }) {
             <section className="panel guidance">
               <h2>{demo ? 'Practice setup' : 'Camera setup'}</h2>
               <p>{ex.camera}</p>
+              {!demo && state?.canChangeSide && (
+                <div className="row between">
+                  <small>{ex.rule.alternate ? 'First side' : 'Tracked side'}</small>
+                  <div className="segmented" role="group" aria-label="Tracked side">
+                    {(['left', 'right'] as const).map((side) => (
+                      <button
+                        key={side}
+                        aria-pressed={step.side === side}
+                        onClick={() => channel.current?.send({ kind: 'side', side })}
+                      >
+                        {side === 'left' ? 'Left' : 'Right'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <p>{ex.steps[0]}</p>
               <small>Keep in view · {state?.needed.map(joint).join(', ') || 'Checking landmarks'}</small>
               {ex.kind === 'motion' && (

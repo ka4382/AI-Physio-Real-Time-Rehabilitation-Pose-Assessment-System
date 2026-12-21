@@ -57,6 +57,25 @@ def test_full_session_all_entries(name):
             assert saved["correct"] == 1
 
 
+def test_side_change_in_setup_requires_fresh_tracking_and_never_relabels_work():
+    s = create()
+    for i in range(12):
+        result = send(s, i * 0.05)
+    assert result["ready"] and result["canChangeSide"]
+    changed = send(s, 0.6, "side", side="right")
+    assert changed["side"] == "right" and not changed["ready"]
+    assert 26 in changed["needed"] and 25 not in changed["needed"]
+    assert changed["event"]["posture"] == "unavailable" and not changed["points"]
+    assert send(s, 0.7, "start")["status"] == "setup"
+    ready(s, 1.0)
+    for i in range(34, 192):
+        send(s, i * 0.05)
+    send(s, 10, "pause")
+    assert not send(s, 11, "resume")["canChangeSide"]
+    assert send(s, 12, "side", side="left")["side"] == "right"
+    assert s.run.current.events[0].side == "right"
+
+
 def test_pause_and_switch_and_reset():
     s = create()
     ready(s)
