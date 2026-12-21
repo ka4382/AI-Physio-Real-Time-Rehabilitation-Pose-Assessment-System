@@ -3,6 +3,7 @@
 Run from the repo root. Only tracked files from the baseline revision are
 read. The database, camera, Socket.IO transport and speech device are isolated.
 """
+
 import io
 import json
 import os
@@ -59,9 +60,11 @@ def check(folder: Path):
 
     def extract(_):
         angle = next(inputs)
-        return SimpleNamespace(pose_landmarks=bool(angle)), (
-            {} if angle is None else {"left_knee": angle, "left_hip": 100}
-        ), 0
+        return (
+            SimpleNamespace(pose_landmarks=bool(angle)),
+            ({} if angle is None else {"left_knee": angle, "left_hip": 100}),
+            0,
+        )
 
     def emit(event, data):
         emitted.append(data)

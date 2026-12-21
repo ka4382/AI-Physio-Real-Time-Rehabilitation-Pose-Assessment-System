@@ -5,7 +5,7 @@ Work is local on `codex/assessment-studio`, starting at `86acbcf`. Do not push, 
 - [x] 0. Inventory, instructions, original working tree, SQLite read-only integrity and package checks.
 - [x] 1. Reproduce the old feedback path, record baseline and finish issue register.
 - [ ] 2. Isolate runtime, API contracts and transactional storage. Test backup and migration.
-- [ ] 3–4. Confidence, geometry, calibration and exercise evaluation with landmark replays.
+- [x] 3–4. Geometry, side-aware exercise definitions, noise gating, timed holds, calibrated motion and deterministic landmark evaluation. Initial suite passed 272 tests. Device setup and live browser integration remain.
 - [ ] 5. Unified feedback, on-device speech and synchronized overlays.
 - [ ] 6. Responsive application, settings and local accounts.
 - [ ] 7. Demo, inspection, routines, analytics, reports and recovery.
@@ -14,4 +14,4 @@ Work is local on `codex/assessment-studio`, starting at `86acbcf`. Do not push, 
 - [ ] 12. Clean setup, startup, CI and distribution.
 - [ ] 13–14. Documentation, recruiter walkthrough, diff and release verification.
 
-Next action is the isolated assessment engine, then persistence and the browser client. Hardware verification is separate. No clinical claims.
+Next action is the owner-scoped session controller and transactional persistence, then the browser client. Hardware verification is separate. No clinical claims.
