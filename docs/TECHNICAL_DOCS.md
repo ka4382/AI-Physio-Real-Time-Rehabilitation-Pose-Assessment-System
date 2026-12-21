@@ -1,5 +1,7 @@
 # AI-Physio: Technical Documentation
 
+> **Historical academic document.** This page describes the original prototype. Its estimates and technique claims are unverified for the current application. See the [studio architecture](ARCHITECTURE.md), [exercise rules](EXERCISE_ENGINE.md) and [measured performance](PERFORMANCE.md) for the current implementation.
+
 This document provides a deep dive into the engineering principles, mathematical logic, and architecture of the AI-Physio platform.
 
 ## 1. Pose Estimation Engine
