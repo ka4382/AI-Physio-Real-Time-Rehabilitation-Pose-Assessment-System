@@ -94,6 +94,7 @@ it('uses native validation and submits the chosen goals with a single idempotenc
   const user = userEvent.setup()
   renderStudio('/exercise/plank')
   const duration = await screen.findByLabelText('Seconds')
+  expect(screen.queryByRole('group', { name: 'Illustration stage' })).toBeNull()
   fireEvent.change(duration, { target: { value: '301' } })
   expect(duration).toBeInvalid()
   await user.click(screen.getByText('Camera setup'))
@@ -109,6 +110,20 @@ it('uses native validation and submits the chosen goals with a single idempotenc
     mode: 'camera',
     steps: [{ exercise: 'plank', target: 20, side: 'right' }],
   })
+})
+it('lets guided timers show each movement stage without implying a scored target', async () => {
+  const user = userEvent.setup()
+  fixture.mockResolvedValueOnce(Response.json(profile))
+  fixture.mockResolvedValueOnce(
+    Response.json([{ ...squat, id: 'cat_cow', name: 'Cat-Cow Stretch', timed: true, kind: 'guided' }]),
+  )
+  renderStudio('/exercise/cat_cow')
+  const end = await screen.findByRole('button', { name: 'End' })
+  expect(end).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name: 'Midpoint' }))
+  expect(end).toHaveAttribute('aria-pressed', 'false')
+  expect(screen.getByRole('button', { name: 'Midpoint' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByLabelText('Seconds')).toBeVisible()
 })
 it('renders an empty dashboard with the local name and real zero counts', async () => {
   renderStudio('/dashboard')
