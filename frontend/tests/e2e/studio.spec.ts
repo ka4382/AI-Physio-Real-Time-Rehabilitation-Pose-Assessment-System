@@ -2,6 +2,21 @@ import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+test('ending during setup preserves history without crediting an active day', async ({ page }) => {
+  await page.goto('/')
+  await button(page, 'Try demo').first().click()
+  await button(page, 'End session').click()
+  await button(page, 'Finish session').click()
+  await expect(page).toHaveURL(/\/session\//)
+  await expect(page.getByText(/No active time or repetitions/)).toBeVisible()
+  await page.getByRole('main').getByRole('link', { name: 'Analytics' }).click()
+  await expect(page).toHaveURL(/analytics\?mode=demo/)
+  await expect(page.getByText('No finished sessions here')).toBeVisible()
+  await expect(page.locator('.trained')).toHaveCount(0)
+  await page.goto('/history?mode=demo')
+  await expect(page.locator('.run-row')).toHaveCount(1)
+})
+
 test('offline service recovers, invalid catalog entries and empty histories offer a way back', async ({
   page,
 }) => {

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { useLoad, useRuns, useStudio } from '../state'
 import { api, info, runPath } from '../api'
-import { comparable, day, frequencies } from '../analytics'
+import { comparable, day, frequencies, hasActivity } from '../analytics'
 import {
   Banner,
   Confirm,
@@ -230,11 +230,17 @@ function Report({ run: r }: { run: Run }) {
           Simulated landmarks · This session is kept separate from camera activity.
         </p>
       )}
+      {r.ended && !hasActivity(r) && (
+        <p className="notice">
+          No active time or repetitions were recorded. This session stays in history and is excluded from
+          activity totals.
+        </p>
+      )}
       <div className="metric-grid">
         {[
           ['Active time', fmt(r.seconds)],
           ['Repetitions', r.reps],
-          ['In range', r.correct + ' / ' + (r.reps - r.unassessed)],
+          ['In range', a === null ? '—' : r.correct + ' / ' + (r.reps - r.unassessed)],
           ['Unassessed', r.unassessed],
           ['Timed work', fmt(r.hold)],
         ].map(([k, v]) => (
@@ -259,7 +265,13 @@ function Report({ run: r }: { run: Run }) {
                 <span>
                   {part.timed
                     ? part.hold.toFixed(1) + ' s best interval'
-                    : part.reps + ' reps · ' + part.correct + ' in range'}
+                    : part.reps && part.reps === part.unassessed
+                      ? part.reps + (part.reps === 1 ? ' cycle' : ' cycles') + ' · unassessed'
+                      : part.reps +
+                        (part.reps === 1 ? ' rep' : ' reps') +
+                        ' · ' +
+                        part.correct +
+                        ' in range'}
                 </span>
                 <span>{fmt(part.seconds)}</span>
               </div>
